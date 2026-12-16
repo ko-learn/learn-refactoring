@@ -1,0 +1,53 @@
+<svg width="1038pt" height="643pt"
+ viewBox="0.00 0.00 1038.00 643.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 614.66)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="490.19" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Hanya tepi yang berurusan dengan dunia luar</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f8e2f8" stroke="#9b279b" stroke-width="3" d="M212.62,-349.73C212.62,-349.73 12.12,-349.73 12.12,-349.73 6.12,-349.73 0.12,-343.73 0.12,-337.73 0.12,-337.73 0.12,-282.53 0.12,-282.53 0.12,-276.53 6.12,-270.53 12.12,-270.53 12.12,-270.53 212.62,-270.53 212.62,-270.53 218.62,-270.53 224.62,-276.53 224.62,-282.53 224.62,-282.53 224.62,-337.73 224.62,-337.73 224.62,-343.73 218.62,-349.73 212.62,-349.73"/>
+<text xml:space="preserve" text-anchor="middle" x="112.37" y="-301.13" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Baca masukan</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f8e2f8" stroke="#9b279b" stroke-width="3" d="M406.57,-349.73C406.57,-349.73 290.17,-349.73 290.17,-349.73 284.17,-349.73 278.17,-343.73 278.17,-337.73 278.17,-337.73 278.17,-282.53 278.17,-282.53 278.17,-276.53 284.17,-270.53 290.17,-270.53 290.17,-270.53 406.57,-270.53 406.57,-270.53 412.57,-270.53 418.57,-276.53 418.57,-282.53 418.57,-282.53 418.57,-337.73 418.57,-337.73 418.57,-343.73 412.57,-349.73 406.57,-349.73"/>
+<text xml:space="preserve" text-anchor="middle" x="348.37" y="-301.13" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Parsing</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#9b279b" stroke-width="3" d="M225.92,-310.13C237.56,-310.13 249.26,-310.13 260.56,-310.13"/>
+<polygon fill="#9b279b" stroke="#9b279b" stroke-width="3" points="260.23,-314.33 272.23,-310.13 260.23,-305.93 260.23,-314.33"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f8e2f8" stroke="#9b279b" stroke-width="3" d="M603.39,-367.73C603.39,-367.73 485.35,-367.73 485.35,-367.73 479.35,-367.73 473.35,-361.73 473.35,-355.73 473.35,-355.73 473.35,-264.53 473.35,-264.53 473.35,-258.53 479.35,-252.53 485.35,-252.53 485.35,-252.53 603.39,-252.53 603.39,-252.53 609.39,-252.53 615.39,-258.53 615.39,-264.53 615.39,-264.53 615.39,-355.73 615.39,-355.73 615.39,-361.73 609.39,-367.73 603.39,-367.73"/>
+<text xml:space="preserve" text-anchor="middle" x="544.37" y="-319.13" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Hitung</text>
+<text xml:space="preserve" text-anchor="middle" x="544.37" y="-283.13" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">(murni)</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#9b279b" stroke-width="3" d="M419.96,-310.13C431.58,-310.13 443.75,-310.13 455.72,-310.13"/>
+<polygon fill="#9b279b" stroke="#9b279b" stroke-width="3" points="455.32,-314.33 467.32,-310.13 455.32,-305.93 455.32,-314.33"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f8e2f8" stroke="#9b279b" stroke-width="3" d="M793.9,-349.73C793.9,-349.73 680.84,-349.73 680.84,-349.73 674.84,-349.73 668.84,-343.73 668.84,-337.73 668.84,-337.73 668.84,-282.53 668.84,-282.53 668.84,-276.53 674.84,-270.53 680.84,-270.53 680.84,-270.53 793.9,-270.53 793.9,-270.53 799.9,-270.53 805.9,-276.53 805.9,-282.53 805.9,-282.53 805.9,-337.73 805.9,-337.73 805.9,-343.73 799.9,-349.73 793.9,-349.73"/>
+<text xml:space="preserve" text-anchor="middle" x="737.37" y="-301.13" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Format</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#9b279b" stroke-width="3" d="M616.77,-310.13C628.07,-310.13 639.86,-310.13 651.44,-310.13"/>
+<polygon fill="#9b279b" stroke="#9b279b" stroke-width="3" points="651.06,-314.33 663.06,-310.13 651.06,-305.93 651.06,-314.33"/>
+</g>
+<g id="node5" class="node">
+<title>n4</title>
+<path fill="#f8e2f8" stroke="#9b279b" stroke-width="3" d="M968.56,-349.73C968.56,-349.73 872.19,-349.73 872.19,-349.73 866.19,-349.73 860.19,-343.73 860.19,-337.73 860.19,-337.73 860.19,-282.53 860.19,-282.53 860.19,-276.53 866.19,-270.53 872.19,-270.53 872.19,-270.53 968.56,-270.53 968.56,-270.53 974.56,-270.53 980.56,-276.53 980.56,-282.53 980.56,-282.53 980.56,-337.73 980.56,-337.73 980.56,-343.73 974.56,-349.73 968.56,-349.73"/>
+<text xml:space="preserve" text-anchor="middle" x="920.37" y="-301.13" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Cetak</text>
+</g>
+<g id="edge4" class="edge">
+<title>n3&#45;&gt;n4</title>
+<path fill="none" stroke="#9b279b" stroke-width="3" d="M807.32,-310.13C818.86,-310.13 830.9,-310.13 842.63,-310.13"/>
+<polygon fill="#9b279b" stroke="#9b279b" stroke-width="3" points="842.37,-314.33 854.37,-310.13 842.37,-305.93 842.37,-314.33"/>
+</g>
+</g>
+</svg>
