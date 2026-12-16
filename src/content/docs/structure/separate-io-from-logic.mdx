@@ -1,0 +1,99 @@
+---
+title: Memisahkan Logika dari I/O
+description: Menarik perhitungan murni keluar dari fungsi yang membaca berkas, memanggil jaringan, atau mencetak, sehingga logikanya mudah dites tanpa menyiapkan lingkungan.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Fungsi yang membaca berkas, menghitung sesuatu, lalu mencetak hasilnya menyatukan tiga tanggung jawab. Itu membuatnya sulit dites: untuk memeriksa perhitungannya, kamu harus menyiapkan berkas dan menangkap keluaran.
+
+![Ilustrasi untuk bab Memisahkan Logika dari I/O](../../../assets/chapter-art/structure-separate-io-from-logic.svg)
+
+## Sebelum: semuanya bercampur
+
+Fungsi ini membaca daftar harga dari teks, menghitung total dengan pajak, lalu mencetak. Untuk contoh, "berkasnya" kita simulasikan dengan string.
+
+```js
+function printInvoice(fileContent) {
+  const lines = fileContent.split('\n');
+  let total = 0;
+  for (const line of lines) {
+    const [name, price] = line.split(',');
+    total += Number(price);
+  }
+  const tax = total * 0.11;
+  console.log(`Total: ${total}, Pajak: ${tax}, Bayar: ${total + tax}`);
+}
+
+printInvoice('kopi,20000\nroti,15000');
+```
+
+```text
+Total: 35000, Pajak: 3850, Bayar: 38850
+```
+
+Kalau kamu mau memastikan pajaknya benar, kamu terpaksa mengirim string dan membaca keluaran konsol. Kalau aturan pajaknya berubah, kamu harus membedah fungsi yang juga mengurus parsing dan pencetakan.
+
+## Sesudah: inti murni, tepi tipis
+
+Pisahkan tiga hal: parsing, perhitungan, dan pencetakan. Inti perhitungan menjadi fungsi murni: input sama, output sama, tanpa efek samping.
+
+```js
+function parseItems(text) {
+  return text.split('\n').map((line) => {
+    const [name, price] = line.split(',');
+    return { name, price: Number(price) };
+  });
+}
+
+function calculate(items, taxRate) {
+  const subtotal = items.reduce((sum, i) => sum + i.price, 0);
+  const tax = subtotal * taxRate;
+  return { subtotal, tax, total: subtotal + tax };
+}
+
+function format({ subtotal, tax, total }) {
+  return `Total: ${subtotal}, Pajak: ${tax}, Bayar: ${total}`;
+}
+
+// tepi tipis: satu-satunya bagian yang mencetak
+function printInvoice(fileContent) {
+  console.log(format(calculate(parseItems(fileContent), 0.11)));
+}
+
+printInvoice('kopi,20000\nroti,15000');
+
+console.log(calculate([{ name: 'x', price: 100 }], 0.1));
+```
+
+```text
+Total: 35000, Pajak: 3850, Bayar: 38850
+{ subtotal: 100, tax: 10, total: 110 }
+```
+
+Baris terakhir menunjukkan keuntungannya: `calculate` dites langsung dengan satu objek, tanpa berkas dan tanpa menangkap keluaran. Perilaku keseluruhan tetap sama, tapi sekarang tiap bagian bisa dites dan diubah sendiri.
+
+## Pola umum
+
+Pola ini sering disebut inti fungsional dengan cangkang imperatif. Bagian dalam berisi logika bisnis yang murni, bagian luar tipis yang berurusan dengan dunia: berkas, jaringan, waktu, konsol. Makin tipis cangkangnya, makin sedikit yang perlu ditiru (mock) saat tes.
+
+## Langkah refactoring yang aman
+
+Lakukan satu ekstraksi per langkah dan jalankan tes karakterisasi di antaranya. Mulai dari bagian yang paling murni, yaitu perhitungan, lalu parsing, dan terakhir biarkan sisanya jadi cangkang. Jangan memindahkan semuanya sekaligus.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cek hasil refactoring agent: fungsi inti nggak boleh memanggil `console.log`, `fetch`, `fs`, atau `Date.now()` di dalamnya. Kalau masih ada, minta agent menjadikannya parameter atau memindahkannya ke cangkang.
+</Aside>
+
+## Contoh tes setelah dipisah
+
+Setelah dipisah, tes untuk perhitungan pajak cukup satu baris: beri daftar item dan tarif, lalu periksa angkanya. Nggak ada berkas, nggak ada konsol yang ditangkap, dan nggak ada pengaturan awal. Tes untuk cangkang tipis bisa lebih sedikit, misalnya satu tes yang memastikan seluruh alur menghasilkan teks yang diharapkan. Kalau suatu hari tes cangkang itu sulit ditulis, itu tanda ada logika yang masih tersangkut di sana dan layak ditarik ke inti.
+
+## Ringkasan
+
+- Fungsi yang membaca, menghitung, dan mencetak sekaligus sulit dites.
+- Pisahkan parsing, perhitungan murni, dan pemformatan dari efek samping.
+- Inti murni dites langsung dengan data kecil tanpa menyiapkan lingkungan.
+- Refactor bertahap, mulai dari bagian paling murni, dengan tes di tiap langkah.

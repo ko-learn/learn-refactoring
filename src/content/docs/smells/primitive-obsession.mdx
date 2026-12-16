@@ -1,0 +1,99 @@
+---
+title: Primitive Obsession
+description: Mengenali kode yang memakai string dan angka mentah untuk konsep yang punya aturan, lalu menggantinya dengan tipe kecil yang memvalidasi dirinya sendiri sehingga bug nggak lolos diam-diam.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Primitive obsession ialah kebiasaan memakai string, angka, dan boolean mentah untuk konsep yang sebenarnya punya aturan: email, uang, id pelanggan, persentase. Semua tampak sederhana sampai ada nilai yang salah yang lolos tanpa ada yang menyadari.
+
+![Ilustrasi untuk bab Primitive Obsession](../../../assets/chapter-art/smells-primitive-obsession.svg)
+
+## Gejalanya
+
+Beberapa tanda yang gampang dikenali. Fungsi menerima banyak parameter bertipe sama berurutan, seperti `(string, string, number, number)`. Validasi format yang sama ditulis ulang di banyak tempat. Variabel bernama `amount` yang kadang rupiah dan kadang sen. Komentar yang menjelaskan arti sebuah string, seperti "format YYYY-MM-DD".
+
+## Contoh: uang sebagai angka
+
+Menyimpan uang sebagai angka desimal mengundang kesalahan pembulatan dan campur aduk satuan.
+
+```js
+const price = 0.1;
+const quantity = 3;
+console.log(price * quantity);
+console.log(price * quantity === 0.3);
+```
+
+```text
+0.30000000000000004
+false
+```
+
+Hasilnya 0.30000000000000004, dan perbandingan dengan 0.3 gagal. Itu perilaku bilangan desimal biner, bukan bug, tapi membuat uang sebagai angka mentah berbahaya.
+
+## Sesudah: tipe kecil yang jelas
+
+Bungkus konsep uang dalam kelas yang menyimpan satuan terkecil sebagai bilangan bulat dan menolak nilai nggak valid. Semua aturan ada di satu tempat.
+
+```js
+class Money {
+  constructor(cents) {
+    if (!Number.isInteger(cents)) {
+      throw new Error('Money must be a whole number of cents');
+    }
+    this.cents = cents;
+  }
+  static fromRupiah(rupiah) {
+    return new Money(Math.round(rupiah * 100));
+  }
+  plus(other) {
+    return new Money(this.cents + other.cents);
+  }
+  times(n) {
+    return new Money(this.cents * n);
+  }
+  toString() {
+    return `Rp ${(this.cents / 100).toFixed(2)}`;
+  }
+}
+
+const unit = Money.fromRupiah(0.1);
+const total = unit.times(3);
+console.log(String(total));
+console.log(total.cents === 30);
+
+try {
+  new Money(10.5);
+} catch (error) {
+  console.log(error.message);
+}
+```
+
+```text
+Rp 0.30
+true
+Money must be a whole number of cents
+```
+
+Perhitungannya tepat, dan nilai pecahan ditolak sejak dibuat. Fungsi lain sekarang menerima `Money`, bukan angka, jadi mustahil keliru memberi jumlah barang di tempat harga.
+
+## Mengubah bertahap
+
+Jangan menulis ulang semuanya. Mulai dari satu konsep yang paling sering salah, buat tipenya, lalu ganti penggunaan satu per satu sambil menjaga tes tetap hijau. Tipe baru menunjukkan secara jujur di mana saja nilai mentah masih dipakai.
+
+## Jangan berlebihan
+
+Nggak setiap string butuh kelas. Pakai pembungkus untuk konsep yang punya aturan atau yang sering tertukar. Nama sederhana seperti `label` nggak perlu. Ukurannya: kalau ada validasi atau operasi yang berulang untuk nilai itu, tipe kecil menghemat kode dan bug.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari parameter berurutan bertipe sama di kode agent, dan angka yang dipakai sebagai uang. Minta ia memperkenalkan tipe kecil untuk satu konsep, disertai tes untuk nilai nggak valid.
+</Aside>
+
+## Ringkasan
+
+- Primitive obsession memakai tipe mentah untuk konsep yang punya aturan.
+- Gejalanya: parameter sejenis berurutan, validasi berulang, dan satuan yang campur aduk.
+- Tipe kecil menyimpan aturan di satu tempat dan menolak nilai nggak valid sejak dibuat.
+- Ganti bertahap, dan pakai hanya untuk konsep yang benar-benar punya aturan.

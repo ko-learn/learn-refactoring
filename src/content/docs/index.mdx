@@ -19,9 +19,9 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>15</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>26</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>32</strong><span>blok kode untuk dicoba</span></div>
 </div>
 
 ## Isi materi
@@ -50,15 +50,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="smells" data-total="2">
+<section class="chap" data-section="smells" data-total="3">
 <img class="chap__art" src="sections/smells.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Bau Kode
 
 <p class="chap__desc">Mengenali code smell, nama yang buruk, dan komentar yang menggantikan kode jelas.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Bau Kode">
 <form method="dialog" class="chap__dialog-head"><strong>Bau Kode</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -66,21 +66,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="smells/code-smells/" title="Mengenali tanda-tanda kode yang perlu dirapikan, yaitu fungsi panjang, angka ajaib, parameter berlebihan, dan duplikasi, lalu memeriksanya dengan pemindai sederhana.">Mengenali Code Smell</a><small>3 mnt</small></li>
 <li><a href="smells/naming-comments/" title="Mengganti komentar penjelas dengan nama yang menjelaskan sendiri, dan menyisakan komentar hanya untuk alasan di balik kode, dengan contoh sebelum dan sesudah.">Nama yang Jelas dan Komentar yang Berguna</a><small>3 mnt</small></li>
+<li><a href="smells/primitive-obsession/" title="Mengenali kode yang memakai string dan angka mentah untuk konsep yang punya aturan, lalu menggantinya dengan tipe kecil yang memvalidasi dirinya sendiri sehingga bug nggak lolos diam-diam.">Primitive Obsession</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="functions" data-total="2">
+<section class="chap" data-section="functions" data-total="3">
 <img class="chap__art" src="sections/functions.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Fungsi
 
 <p class="chap__desc">Memecah fungsi panjang dan menyederhanakan kondisi bersarang.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Fungsi">
 <form method="dialog" class="chap__dialog-head"><strong>Fungsi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -88,21 +89,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="functions/extract-function/" title="Memecah fungsi panjang menjadi fungsi kecil bernama jelas dengan teknik extract function, langkah demi langkah, sambil menjaga hasilnya tetap sama di tiap langkah.">Extract Function</a><small>3 mnt</small></li>
 <li><a href="functions/simplify-conditionals/" title="Meratakan if bersarang dengan guard clause, mengganti rangkaian if dengan tabel pencarian, dan menghapus flag boolean yang membingungkan, sambil menjaga hasil tetap sama.">Menyederhanakan Kondisi Bersarang</a><small>3 mnt</small></li>
+<li><a href="functions/loops-to-pipelines/" title="Mengubah loop yang mengerjakan banyak hal sekaligus menjadi rangkaian langkah map, filter, dan reduce yang masing-masing punya satu tugas, dengan tes yang menjaga hasilnya tetap sama.">Dari Loop Panjang ke Pipeline</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="structure" data-total="2">
+<section class="chap" data-section="structure" data-total="3">
 <img class="chap__art" src="sections/structure.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Struktur
 
 <p class="chap__desc">Menghapus duplikasi dan merapikan data serta parameter.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Struktur">
 <form method="dialog" class="chap__dialog-head"><strong>Struktur</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -110,6 +112,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="structure/remove-duplication/" title="Menyatukan kode yang berulang lewat fungsi bersama, aturan tiga kali sebelum mengabstraksi, dan cara membedakan duplikasi yang sungguhan dengan kemiripan yang kebetulan.">Menghapus Duplikasi dengan Hati-hati</a><small>3 mnt</small></li>
 <li><a href="structure/data-and-parameters/" title="Menyederhanakan daftar parameter panjang dengan objek opsi, mengelompokkan data yang selalu bepergian bersama, dan memberi nilai bawaan agar pemanggilan lebih jelas.">Merapikan Data dan Parameter</a><small>3 mnt</small></li>
+<li><a href="structure/separate-io-from-logic/" title="Menarik perhitungan murni keluar dari fungsi yang membaca berkas, memanggil jaringan, atau mencetak, sehingga logikanya mudah dites tanpa menyiapkan lingkungan.">Memisahkan Logika dari I/O</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -190,9 +193,9 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 <ol class="path">
 <li><strong>Mulai</strong><span><a href="getting-started/what-is-refactoring/">Apa Itu Refactoring</a><a href="getting-started/characterization-tests/">Tes Karakterisasi sebagai Jaring Pengaman</a></span></li>
-<li><strong>Bau Kode</strong><span><a href="smells/code-smells/">Mengenali Code Smell</a><a href="smells/naming-comments/">Nama yang Jelas dan Komentar yang Berguna</a></span></li>
-<li><strong>Fungsi</strong><span><a href="functions/extract-function/">Extract Function</a><a href="functions/simplify-conditionals/">Menyederhanakan Kondisi Bersarang</a></span></li>
-<li><strong>Struktur</strong><span><a href="structure/remove-duplication/">Menghapus Duplikasi dengan Hati-hati</a><a href="structure/data-and-parameters/">Merapikan Data dan Parameter</a></span></li>
+<li><strong>Bau Kode</strong><span><a href="smells/code-smells/">Mengenali Code Smell</a><a href="smells/naming-comments/">Nama yang Jelas dan Komentar yang Berguna</a><a href="smells/primitive-obsession/">Primitive Obsession</a></span></li>
+<li><strong>Fungsi</strong><span><a href="functions/extract-function/">Extract Function</a><a href="functions/simplify-conditionals/">Menyederhanakan Kondisi Bersarang</a><a href="functions/loops-to-pipelines/">Dari Loop Panjang ke Pipeline</a></span></li>
+<li><strong>Struktur</strong><span><a href="structure/remove-duplication/">Menghapus Duplikasi dengan Hati-hati</a><a href="structure/data-and-parameters/">Merapikan Data dan Parameter</a><a href="structure/separate-io-from-logic/">Memisahkan Logika dari I/O</a></span></li>
 <li><strong>Kode Lama</strong><span><a href="legacy/small-steps/">Mengubah Kode Lama dalam Langkah Kecil</a><a href="legacy/safe-deletion/">Menghapus Kode Mati dengan Aman</a></span></li>
 <li><strong>Bersama Agent</strong><span><a href="agent/refactor-with-agent/">Menyerahkan Refactor ke AI Agent</a><a href="agent/reviewing-refactor-diffs/">Meninjau Diff Refactor dari Agent</a></span></li>
 </ol>

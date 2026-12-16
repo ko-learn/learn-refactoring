@@ -24,9 +24,9 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 | Folder | Topics |
 |---|---|
 | `getting-started/` | Apa Itu Refactoring, Tes Karakterisasi sebagai Jaring Pengaman |
-| `smells/` | Mengenali Code Smell, Nama yang Jelas dan Komentar yang Berguna |
-| `functions/` | Extract Function, Menyederhanakan Kondisi Bersarang |
-| `structure/` | Menghapus Duplikasi dengan Hati-hati, Merapikan Data dan Parameter |
+| `smells/` | Mengenali Code Smell, Nama yang Jelas dan Komentar yang Berguna, Primitive Obsession |
+| `functions/` | Extract Function, Menyederhanakan Kondisi Bersarang, Dari Loop Panjang ke Pipeline |
+| `structure/` | Menghapus Duplikasi dengan Hati-hati, Merapikan Data dan Parameter, Memisahkan Logika dari I/O |
 | `legacy/` | Mengubah Kode Lama dalam Langkah Kecil, Menghapus Kode Mati dengan Aman |
 | `agent/` | Menyerahkan Refactor ke AI Agent, Meninjau Diff Refactor dari Agent |
 

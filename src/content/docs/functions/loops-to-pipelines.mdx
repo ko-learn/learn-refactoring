@@ -1,0 +1,97 @@
+---
+title: Dari Loop Panjang ke Pipeline
+description: Mengubah loop yang mengerjakan banyak hal sekaligus menjadi rangkaian langkah map, filter, dan reduce yang masing-masing punya satu tugas, dengan tes yang menjaga hasilnya tetap sama.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Loop `for` yang menyaring, mengubah, dan menjumlahkan sekaligus sering sulit dibaca, karena kamu harus menyimulasikan semua langkahnya di kepala. Memecahnya menjadi pipeline membuat tiap langkah punya satu nama dan satu tugas.
+
+![Ilustrasi untuk bab Dari Loop Panjang ke Pipeline](../../../assets/chapter-art/functions-loops-to-pipelines.svg)
+
+## Sebelum: semuanya di satu loop
+
+Fungsi di bawah menghitung total pendapatan dari pesanan yang sudah lunas, setelah dikurangi diskon, dan hanya untuk pelanggan tertentu.
+
+```js
+function revenueFor(orders, customer) {
+  let total = 0;
+  for (let i = 0; i < orders.length; i++) {
+    const o = orders[i];
+    if (o.customer === customer) {
+      if (o.status === 'paid') {
+        const net = o.amount - o.discount;
+        total = total + net;
+      }
+    }
+  }
+  return total;
+}
+
+const orders = [
+  { customer: 'Sari', status: 'paid', amount: 100, discount: 10 },
+  { customer: 'Sari', status: 'pending', amount: 50, discount: 0 },
+  { customer: 'Budi', status: 'paid', amount: 70, discount: 5 },
+  { customer: 'Sari', status: 'paid', amount: 40, discount: 0 },
+];
+console.log(revenueFor(orders, 'Sari'));
+```
+
+```text
+130
+```
+
+Hasilnya 130. Fungsinya benar, tapi tiga hal bercampur di dalam satu blok: pemilihan pelanggan, pemilihan status, dan perhitungan bersih. Kalau aturannya berubah, kamu harus membedah seluruh loop.
+
+## Sesudah: satu langkah satu tugas
+
+Pecah menjadi `filter` untuk memilih, `map` untuk mengubah, dan `reduce` untuk menjumlahkan. Hasil yang sama, tapi tiap baris menyatakan maksudnya.
+
+```js
+const isPaid = (o) => o.status === 'paid';
+const netAmount = (o) => o.amount - o.discount;
+const sum = (a, b) => a + b;
+
+function revenueFor(orders, customer) {
+  return orders
+    .filter((o) => o.customer === customer)
+    .filter(isPaid)
+    .map(netAmount)
+    .reduce(sum, 0);
+}
+
+const orders = [
+  { customer: 'Sari', status: 'paid', amount: 100, discount: 10 },
+  { customer: 'Sari', status: 'pending', amount: 50, discount: 0 },
+  { customer: 'Budi', status: 'paid', amount: 70, discount: 5 },
+  { customer: 'Sari', status: 'paid', amount: 40, discount: 0 },
+];
+console.log(revenueFor(orders, 'Sari'));
+```
+
+```text
+130
+```
+
+Hasilnya tetap 130. Bacalah dari atas: pesanan pelanggan itu, yang lunas, jumlah bersihnya, dijumlahkan. Nama `isPaid` dan `netAmount` juga bisa dipakai ulang dan dites sendiri.
+
+## Jaga dengan tes dulu
+
+Seperti refactoring lain, jangan ubah sebelum ada tes yang mengunci perilaku lama. Satu tes dengan data di atas sudah cukup untuk memastikan hasilnya sama sebelum dan sesudah. Tambahkan juga kasus daftar kosong dan pelanggan yang nggak punya pesanan, karena pipeline dan loop bisa berbeda di tepi.
+
+## Kapan pipeline bukan pilihan terbaik
+
+Pipeline membuat array perantara di tiap langkah. Untuk data yang sangat besar atau kode yang sangat panas, satu loop bisa lebih hemat. Ukur dulu sebelum menganggapnya masalah. Loop juga tetap lebih jelas kalau ada `break` awal atau logika yang bergantung pada urutan elemen. Tujuannya keterbacaan, bukan gaya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent mengubah loop menjadi pipeline, jalankan tes sebelum dan sesudah, dan periksa kasus kosong. Waspadai `reduce` tanpa nilai awal, yang melempar error pada array kosong.
+</Aside>
+
+## Ringkasan
+
+- Loop yang menyaring, mengubah, dan menjumlahkan sekaligus bisa dipecah menjadi langkah bernama.
+- `filter`, `map`, dan `reduce` masing-masing memegang satu tugas yang mudah dibaca dan dites.
+- Kunci perilaku lama dengan tes sebelum mengubah, termasuk kasus kosong.
+- Pipeline bukan selalu lebih baik, jadi ukur dulu untuk kode yang panas.
