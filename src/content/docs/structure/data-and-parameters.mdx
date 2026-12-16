@@ -1,0 +1,94 @@
+---
+title: Merapikan Data dan Parameter
+description: Menyederhanakan daftar parameter panjang dengan objek opsi, mengelompokkan data yang selalu bepergian bersama, dan memberi nilai bawaan agar pemanggilan lebih jelas.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Parameter dan struktur data menentukan seberapa mudah sebuah fungsi dipakai. Kalau pemanggil harus menghafal urutan argumen, kesalahan tinggal menunggu waktu.
+
+## Daftar parameter panjang
+
+Perhatikan pemanggilan ini. Tanpa membuka definisi fungsi, kamu nggak bisa tahu arti `true`, `false`, dan `'id'`.
+
+```js
+function createUser(name, email, isAdmin, isActive, locale) {
+  return { name, email, isAdmin, isActive, locale };
+}
+
+console.log(createUser('Ani', 'ani@example.com', false, true, 'id'));
+```
+
+```text
+{
+  name: 'Ani',
+  email: 'ani@example.com',
+  isAdmin: false,
+  isActive: true,
+  locale: 'id'
+}
+```
+
+Kalau seseorang menukar dua boolean, kode tetap jalan dan hasilnya salah, tanpa error. Ubah menjadi objek yang punya nama, dan beri nilai bawaan untuk yang jarang berubah.
+
+```js
+function createUser({ name, email, isAdmin = false, isActive = true, locale = 'id' }) {
+  return { name, email, isAdmin, isActive, locale };
+}
+
+console.log(createUser({ name: 'Ani', email: 'ani@example.com' }));
+console.log(createUser({ name: 'Budi', email: 'budi@example.com', isAdmin: true }).isAdmin);
+```
+
+```text
+{
+  name: 'Ani',
+  email: 'ani@example.com',
+  isAdmin: false,
+  isActive: true,
+  locale: 'id'
+}
+true
+```
+
+Pemanggilan sekarang bisa dibaca, urutan nggak penting, dan menambah opsi baru nggak merusak pemanggil yang lama. Satu kehati-hatian: kalau memakai pola ini, jangan lupa memeriksa bahwa pemanggil lama sudah dipindah semuanya.
+
+## Data yang selalu bepergian bersama
+
+Kalau tiga nilai hampir selalu dikirim berpasangan, misalnya `latitude`, `longitude`, dan `accuracy`, kelompokkan jadi satu objek. Fungsi yang menerima satu `location` lebih ringkas, dan kamu punya tempat untuk menaruh logika terkait, seperti menghitung jarak.
+
+```js
+const jakarta = { lat: -6.2, lng: 106.8 };
+const bandung = { lat: -6.9, lng: 107.6 };
+
+function roughDistance(a, b) {
+  return Math.hypot(a.lat - b.lat, a.lng - b.lng);
+}
+
+console.log(roughDistance(jakarta, bandung).toFixed(2));
+```
+
+```text
+1.06
+```
+
+## Jangan mengubah argumen
+
+Fungsi yang diam-diam mengubah objek yang diterimanya menciptakan bug yang jauh dari penyebabnya. Kembalikan objek baru. Penyebaran objek `{ ...user, active: false }` membuat salinan, dan aslinya tetap utuh.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent mengubah tanda tangan fungsi, minta ia mencari semua pemanggil dengan `grep -rn "createUser("`, memperbarui setiap satunya, dan menunjukkan hasil pencarian itu. Pemanggil yang terlewat sering baru ketahuan di production.
+</Aside>
+
+## Seberapa panjang daftar yang wajar
+
+Tiga parameter biasanya masih aman, apalagi kalau tipenya berbeda dan urutannya natural, seperti `add(a, b)`. Mulai dari empat, pertimbangkan objek. Kalau fungsi menerima banyak parameter yang sebagian besar opsional, itu tanda lain: mungkin fungsinya mengerjakan terlalu banyak hal dan perlu dipecah, bukan sekadar dibungkus objek. Memindahkan masalah dari daftar parameter ke objek besar nggak menyelesaikan akarnya.
+
+## Ringkasan
+
+- Daftar parameter panjang, terutama dengan boolean, mengundang urutan yang tertukar tanpa error.
+- Objek opsi dengan nilai bawaan membuat pemanggilan terbaca dan mudah dikembangkan.
+- Data yang selalu bepergian bersama layak dikelompokkan jadi satu objek.
+- Hindari mengubah argumen. Kembalikan salinan baru supaya efeknya mudah dilacak.

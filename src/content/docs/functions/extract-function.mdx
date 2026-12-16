@@ -1,0 +1,103 @@
+---
+title: Extract Function
+description: Memecah fungsi panjang menjadi fungsi kecil bernama jelas dengan teknik extract function, langkah demi langkah, sambil menjaga hasilnya tetap sama di tiap langkah.
+sidebar:
+  order: 1
+---
+
+Extract function ialah refactoring yang paling sering dipakai: ambil potongan kode yang punya satu maksud, pindahkan ke fungsi sendiri, dan beri nama yang menjelaskan maksud itu. Hasilnya, fungsi asal terbaca seperti daftar langkah.
+
+## Satu baris pun boleh diekstrak
+
+Kamu nggak perlu menunggu potongan besar. Kalau satu ekspresi butuh sedetik untuk dipahami, ia layak diberi nama. Contoh paling kecil: menghitung total dari daftar barang.
+
+```js
+const items = [{ price: 10, qty: 2 }, { price: 5, qty: 3 }];
+const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+console.log(total);
+```
+
+```text
+35
+```
+
+Pembaca masih harus menguraikan `reduce` untuk tahu isinya. Setelah diekstrak, nama fungsi yang bercerita, dan rumusnya tinggal satu tempat.
+
+## Mengekstrak dari fungsi panjang
+
+Fungsi berikut mencetak struk, tapi mengerjakan tiga hal: menghitung subtotal, menghitung pajak, dan menyusun teks. Tiga hal itu nggak tampak sekilas karena bercampur.
+
+```js
+function receipt(items) {
+  let subtotal = 0;
+  for (const item of items) subtotal += item.price * item.qty;
+  const tax = Math.round(subtotal * 0.11);
+  const lines = [];
+  for (const item of items) lines.push(`${item.name} x${item.qty} = ${item.price * item.qty}`);
+  lines.push(`Subtotal ${subtotal}`);
+  lines.push(`Pajak ${tax}`);
+  lines.push(`Total ${subtotal + tax}`);
+  return lines.join('\n');
+}
+
+console.log(receipt([{ name: 'Kopi', price: 20000, qty: 2 }, { name: 'Roti', price: 15000, qty: 1 }]));
+```
+
+```text
+Kopi x2 = 40000
+Roti x1 = 15000
+Subtotal 55000
+Pajak 6050
+Total 61050
+```
+
+Sekarang ekstrak satu per satu. Setelah tiap ekstraksi, jalankan ulang dan pastikan keluarannya sama. Hasil akhirnya:
+
+```js
+const TAX_RATE = 0.11;
+
+function subtotalOf(items) {
+  return items.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function taxOn(amount) {
+  return Math.round(amount * TAX_RATE);
+}
+
+function lineFor(item) {
+  return `${item.name} x${item.qty} = ${item.price * item.qty}`;
+}
+
+function receipt(items) {
+  const subtotal = subtotalOf(items);
+  const tax = taxOn(subtotal);
+  return [...items.map(lineFor), `Subtotal ${subtotal}`, `Pajak ${tax}`, `Total ${subtotal + tax}`].join('\n');
+}
+
+console.log(receipt([{ name: 'Kopi', price: 20000, qty: 2 }, { name: 'Roti', price: 15000, qty: 1 }]));
+```
+
+```text
+Kopi x2 = 40000
+Roti x1 = 15000
+Subtotal 55000
+Pajak 6050
+Total 61050
+```
+
+Keluarannya identik. Fungsi `receipt` sekarang terbaca seperti rencana: hitung subtotal, hitung pajak, susun baris. Tiap fungsi kecil juga bisa dites sendiri.
+
+## Panduan memotong
+
+Cari bagian yang bisa diberi nama kata kerja yang jujur, seperti `taxOn` atau `lineFor`. Kalau kamu kesulitan memberi nama, kemungkinan potongannya mengerjakan dua hal atau bukan satu kesatuan. Hindari memotong terlalu halus sampai satu fungsi cuma membungkus satu operator tanpa menambah arti. Dan jangan lupa efek samping: fungsi yang diekstrak sebaiknya menerima semua yang dibutuhkan lewat parameter dan mengembalikan hasilnya, bukan mengubah variabel di luar.
+
+## Kapan sebuah potongan layak diekstrak
+
+Ada tiga pertanda. Pertama, kamu merasa perlu menulis komentar untuk menjelaskan satu blok. Komentar itu kandidat nama fungsi. Kedua, blok yang sama muncul di dua tempat atau lebih. Ketiga, kamu ingin mengetes satu bagian tanpa menjalankan seluruh fungsi. Kalau salah satu terpenuhi, ekstrak. Kalau nggak ada satu pun, biarkan, karena fungsi yang dipotong tanpa alasan malah memaksa pembaca melompat-lompat antar-fungsi hanya untuk memahami satu alur.
+
+## Ringkasan
+
+- Extract function memindahkan potongan berarti ke fungsi bernama, supaya fungsi asal terbaca seperti daftar langkah.
+- Ekstrak satu bagian setiap kali, dan jalankan ulang untuk memastikan hasilnya sama.
+- Nama kata kerja yang jujur menandakan potongan yang tepat. Kesulitan memberi nama menandakan potongan yang salah.
+- Fungsi hasil ekstraksi sebaiknya menerima masukan lewat parameter dan mengembalikan hasil, tanpa mengubah variabel di luar.

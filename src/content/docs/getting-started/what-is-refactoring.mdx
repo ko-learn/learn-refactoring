@@ -1,0 +1,116 @@
+---
+title: Apa Itu Refactoring
+description: Memahami refactoring sebagai perubahan struktur kode tanpa mengubah perilakunya, dua topi yang nggak boleh dipakai bersamaan, dan cara membuktikan bahwa perilakunya benar-benar sama.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Refactoring ialah mengubah susunan kode supaya lebih mudah dibaca dan diubah, tanpa mengubah apa yang dilakukan kode itu bagi pengguna. Kalau hasilnya berubah, itu bukan refactoring, melainkan perubahan fitur atau bug baru.
+
+## Dua topi
+
+Saat bekerja, kamu memakai salah satu dari dua topi. Dengan topi fitur, kamu menambah perilaku baru dan tes baru. Dengan topi refactoring, kamu nggak menambah perilaku apa pun, dan semua tes yang ada harus tetap lolos tanpa diubah. Masalah muncul waktu dua topi dipakai sekaligus: kamu merapikan sambil menambah fitur, lalu satu tes gagal dan nggak jelas penyebabnya. Pisahkan keduanya dalam commit yang berbeda.
+
+## Contoh: dari berantakan ke rapi
+
+Fungsi ini menghitung total belanja. Ia benar, tapi isinya campur aduk: perulangan manual, perbandingan longgar, dan cabang `else` yang nggak melakukan apa-apa.
+
+```js
+function totalOld(items, vip) {
+  let t = 0;
+  for (let i = 0; i < items.length; i++) {
+    t = t + items[i].price * items[i].qty;
+  }
+  if (vip == true) {
+    t = t - t * 0.1;
+  } else {
+    t = t;
+  }
+  if (t > 100) {
+    t = t - 5;
+  }
+  return t;
+}
+
+console.log(totalOld([{ price: 60, qty: 2 }], true));
+```
+
+```text
+103
+```
+
+Versi rapinya memberi nama pada setiap aturan dan memecah pekerjaan jadi fungsi kecil. Aturan bisnisnya persis sama.
+
+```js
+const VIP_DISCOUNT = 0.1;
+const BIG_ORDER_LIMIT = 100;
+const BIG_ORDER_BONUS = 5;
+
+function subtotal(items) {
+  return items.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function totalNew(items, vip) {
+  let total = subtotal(items);
+  if (vip) total -= total * VIP_DISCOUNT;
+  if (total > BIG_ORDER_LIMIT) total -= BIG_ORDER_BONUS;
+  return total;
+}
+
+console.log(totalNew([{ price: 60, qty: 2 }], true));
+```
+
+```text
+103
+```
+
+## Membuktikan perilaku sama
+
+Dua keluaran yang sama untuk satu input belum cukup. Bandingkan versi lama dan baru pada banyak input sekaligus, termasuk batas-batasnya: keranjang kosong, tepat di angka 100, dan pelanggan VIP.
+
+```js
+function totalOld(items, vip) {
+  let t = 0;
+  for (let i = 0; i < items.length; i++) t = t + items[i].price * items[i].qty;
+  if (vip == true) t = t - t * 0.1;
+  if (t > 100) t = t - 5;
+  return t;
+}
+
+function totalNew(items, vip) {
+  let total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  if (vip) total -= total * 0.1;
+  if (total > 100) total -= 5;
+  return total;
+}
+
+const carts = [[], [{ price: 100, qty: 1 }], [{ price: 30, qty: 4 }], [{ price: 7, qty: 3 }]];
+let same = 0;
+for (const cart of carts) {
+  for (const vip of [true, false]) {
+    if (totalOld(cart, vip) === totalNew(cart, vip)) same++;
+  }
+}
+console.log(`sama pada ${same} dari 8 kasus`);
+```
+
+```text
+sama pada 8 dari 8 kasus
+```
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent bilang "sudah dirapikan", minta ia menjalankan tes yang ada dan melaporkan hasilnya. Lalu periksa diff: kalau ada berkas tes yang ikut berubah, anggap itu bukan refactoring murni sampai terbukti sebaliknya.
+</Aside>
+
+## Kapan sebaiknya jangan merapikan
+
+Refactoring butuh jaring pengaman. Kalau belum ada tes dan nggak ada cara lain untuk memeriksa perilaku, tulis tes dulu. Kalau kode itu akan dibuang bulan depan, merapikannya membuang waktu. Dan kalau tenggat sedang menekan, rapikan secukupnya di area yang kamu ubah saja. Aturan praktisnya: tinggalkan tempat yang kamu sentuh sedikit lebih bersih dari saat kamu datang.
+
+## Ringkasan
+
+- Refactoring mengubah struktur kode tanpa mengubah perilaku yang terlihat dari luar.
+- Pakai satu topi sekaligus: fitur atau refactoring, dan pisahkan keduanya dalam commit berbeda.
+- Beri nama pada angka ajaib dan pecah fungsi panjang menjadi fungsi kecil yang punya satu tugas.
+- Buktikan perilaku sama dengan membandingkan versi lama dan baru pada banyak input, termasuk kasus batas.

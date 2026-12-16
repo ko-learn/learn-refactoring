@@ -1,0 +1,77 @@
+---
+title: Mengubah Kode Lama dalam Langkah Kecil
+description: Mengganti API internal tanpa merusak pemakainya lewat parallel change, yaitu menambah versi baru, memindahkan pemanggil satu per satu, lalu menghapus yang lama.
+sidebar:
+  order: 1
+---
+
+Kode lama biasanya dipakai di banyak tempat yang nggak semuanya kamu kenal. Mengganti sebuah fungsi sekaligus di semua tempat berisiko, dan kalau gagal, sulit mundur. Parallel change memecah perubahan itu jadi langkah-langkah yang masing-masing aman dan bisa dikirim sendiri.
+
+## Tiga fase: tambah, pindah, hapus
+
+Teknik ini juga disebut expand and contract. Fase pertama memperluas: kamu menambahkan versi baru berdampingan dengan yang lama. Fase kedua memindahkan pemanggil ke versi baru, satu per satu. Fase ketiga menyempit: setelah nggak ada lagi pemanggil, versi lama dihapus. Selama proses, sistem selalu dalam keadaan jalan.
+
+Misalkan fungsi `calc(price, qty)` ingin diganti menjadi `lineTotal({ price, qty })`. Langkah pertama menambahkan versi baru dan membuat yang lama memanggilnya, jadi logikanya cuma ada di satu tempat.
+
+```js
+function lineTotal({ price, qty }) {
+  return price * qty;
+}
+
+let deprecatedCalls = 0;
+function calc(price, qty) {
+  deprecatedCalls++;
+  return lineTotal({ price, qty });
+}
+
+console.log(calc(10, 3));
+console.log(lineTotal({ price: 10, qty: 3 }));
+console.log('panggilan lama:', deprecatedCalls);
+```
+
+```text
+30
+30
+panggilan lama: 1
+```
+
+Penghitung `deprecatedCalls` ialah alat ukur sederhana. Di sistem nyata, kamu bisa mencatat log setiap pemanggilan versi lama beserta lokasinya, sehingga terlihat siapa saja yang belum pindah.
+
+## Memindahkan pemanggil
+
+Sekarang pindahkan pemanggil satu per satu, dan jalankan tes setelah tiap perpindahan. Setiap perpindahan kecil bisa jadi satu commit sendiri, jadi kalau ada yang rusak, penyebabnya mudah ditemukan dan dibatalkan tanpa menyentuh yang lain.
+
+```bash
+mkdir -p legacy && cd legacy
+cat > a.js <<'EOF'
+import { calc } from './price.js';
+console.log(calc(2, 3));
+EOF
+cat > b.js <<'EOF'
+import { calc } from './price.js';
+console.log(calc(4, 5));
+EOF
+grep -ln "calc(" a.js b.js | wc -l
+sed -i "s/calc(2, 3)/lineTotal({ price: 2, qty: 3 })/; s/{ calc }/{ lineTotal }/" a.js
+grep -ln "calc" *.js | wc -l
+```
+
+```text
+2
+1
+```
+
+Pada awal ada dua berkas yang memakai `calc`. Setelah `a.js` dipindah, tinggal satu. Perintah `grep` seperti ini jadi daftar kerja: ulangi sampai hasilnya nol.
+
+## Menghapus yang lama
+
+Hapus versi lama hanya setelah pencarian menunjukkan nol pemanggil, dan setelah satu siklus rilis berlalu kalau ada pemakai di luar repositori. Pencarian teks bisa melewatkan pemakaian dinamis seperti `obj['calc']` atau nama yang dirangkai dari string, jadi ketelitian tetap perlu. Kalau fungsinya bagian dari paket publik, tandai dulu sebagai deprecated selama beberapa versi sebelum dihapus.
+
+Alasan teknik ini bermanfaat: tiap langkah bisa dirilis, dan kalau salah satu gagal, kamu mundur satu langkah saja, bukan seluruh perubahan.
+
+## Ringkasan
+
+- Parallel change terdiri dari tiga fase: tambah versi baru, pindahkan pemanggil, lalu hapus versi lama.
+- Buat versi lama memanggil versi baru supaya logikanya cuma ada di satu tempat.
+- Pindahkan pemanggil satu per satu, dan pakai pencarian teks sebagai daftar kerja sampai hasilnya nol.
+- Hapus versi lama setelah nol pemanggil dan, untuk paket publik, setelah masa deprecation.

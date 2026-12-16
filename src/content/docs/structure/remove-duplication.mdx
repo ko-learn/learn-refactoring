@@ -1,0 +1,75 @@
+---
+title: Menghapus Duplikasi dengan Hati-hati
+description: Menyatukan kode yang berulang lewat fungsi bersama, aturan tiga kali sebelum mengabstraksi, dan cara membedakan duplikasi yang sungguhan dengan kemiripan yang kebetulan.
+sidebar:
+  order: 1
+---
+
+Duplikasi membuat satu perbaikan harus diulang di banyak tempat, dan satu tempat yang terlewat jadi bug. Tapi menghapus duplikasi dengan sembarangan bisa menghasilkan abstraksi yang lebih sulit dipahami daripada salinan aslinya.
+
+## Duplikasi yang sungguhan
+
+Dua fungsi ini hampir kembar. Bedanya cuma nama bidang yang dibaca.
+
+```js
+function userLabel(user) {
+  const name = user.name.trim();
+  const short = name.length > 12 ? name.slice(0, 11) + '…' : name;
+  return `[${user.id}] ${short}`;
+}
+
+function productLabel(product) {
+  const title = product.title.trim();
+  const short = title.length > 12 ? title.slice(0, 11) + '…' : title;
+  return `[${product.sku}] ${short}`;
+}
+
+console.log(userLabel({ id: 7, name: '  Budi Santoso Putra ' }));
+console.log(productLabel({ sku: 'K-1', title: 'Kopi' }));
+```
+
+```text
+[7] Budi Santos…
+[K-1] Kopi
+```
+
+Aturan pemotongannya ialah satu keputusan yang tersebar di dua tempat. Kalau batasnya berubah jadi 20 karakter, salah satunya pasti terlupa. Ekstrak bagian yang sama, dan biarkan yang berbeda tetap di pemanggil.
+
+```js
+const MAX_LABEL = 12;
+
+function shorten(text) {
+  const clean = text.trim();
+  return clean.length > MAX_LABEL ? clean.slice(0, MAX_LABEL - 1) + '…' : clean;
+}
+
+const userLabel = (user) => `[${user.id}] ${shorten(user.name)}`;
+const productLabel = (product) => `[${product.sku}] ${shorten(product.title)}`;
+
+console.log(userLabel({ id: 7, name: '  Budi Santoso Putra ' }));
+console.log(productLabel({ sku: 'K-1', title: 'Kopi' }));
+```
+
+```text
+[7] Budi Santos…
+[K-1] Kopi
+```
+
+## Aturan tiga
+
+Satu salinan itu wajar. Dua salinan masih bisa dimaklumi. Pada salinan ketiga, polanya sudah jelas dan kamu tahu persis bagian mana yang sama dan mana yang berbeda. Mengabstraksi terlalu cepat berisiko: kamu menebak bentuk umum dari dua contoh, lalu contoh ketiga nggak cocok dan abstraksinya dipaksa menampung parameter dan pengecualian yang makin banyak.
+
+## Kemiripan yang kebetulan
+
+Dua potongan yang kelihatan sama belum tentu satu keputusan. Aturan pajak pengiriman dan aturan pajak barang mungkin sama hari ini, tapi berubah karena alasan berbeda. Kalau keduanya disatukan, perubahan di salah satunya memaksa kamu menambah cabang `if` di fungsi bersama. Tanyakan: apakah dua potongan ini akan berubah bersamaan, karena alasan yang sama? Kalau jawabannya belum jelas, biarkan duplikat dan catat.
+
+Gejala abstraksi yang terlalu dini: fungsi bersama yang parameternya terus bertambah, banyak `if (mode === ...)` di dalamnya, dan pemanggil harus mengirim nilai yang nggak relevan untuk melewati cabang yang nggak mereka pakai. Kalau melihat itu, memisahkan kembali sering lebih sehat daripada menambah satu parameter lagi.
+
+Satu catatan praktis untuk kode buatan agent: agent sering menyalin potongan lama dan mengubahnya sedikit, karena itu paling mudah baginya. Kalau kamu melihat dua blok mirip dalam satu diff, tanyakan apakah memang dua keputusan atau satu keputusan yang disalin.
+
+## Ringkasan
+
+- Duplikasi berarti satu keputusan tersebar di beberapa tempat, sehingga perbaikan mudah terlewat.
+- Ekstrak bagian yang sama, dan biarkan bagian yang berbeda tetap di pemanggil.
+- Tunggu sampai salinan ketiga sebelum mengabstraksi, supaya bentuk umumnya sudah terlihat.
+- Kemiripan yang kebetulan lebih baik dibiarkan terpisah daripada disatukan dengan banyak pengecualian.

@@ -1,0 +1,74 @@
+---
+title: Mengenali Code Smell
+description: Mengenali tanda-tanda kode yang perlu dirapikan, yaitu fungsi panjang, angka ajaib, parameter berlebihan, dan duplikasi, lalu memeriksanya dengan pemindai sederhana.
+sidebar:
+  order: 1
+---
+
+Code smell ialah tanda di kode yang membuatmu curiga ada masalah desain. Smell belum tentu bug. Ia lebih mirip bau asap: bisa jadi cuma masakan, bisa juga kebakaran. Mengenalinya melatih mata untuk tahu bagian mana yang pantas dirapikan.
+
+## Smell yang paling sering muncul
+
+Beberapa smell muncul di hampir semua proyek:
+
+- Fungsi panjang: butuh scroll untuk membacanya, dan biasanya mengerjakan beberapa hal sekaligus.
+- Angka ajaib: angka seperti `86400` atau `0.11` tanpa nama, sehingga maksudnya hilang.
+- Daftar parameter panjang: pemanggil harus menghafal urutan lima atau enam argumen.
+- Duplikasi: potongan yang sama disalin ke beberapa tempat, jadi satu perbaikan harus diulang.
+- Cabang bersarang dalam: `if` di dalam `if` di dalam `for`, sampai kamu lupa kondisi mana yang sedang aktif.
+
+Daftar itu nggak perlu dihafal. Pola umumnya: kamu harus menahan terlalu banyak hal di kepala untuk memahami satu bagian.
+
+## Pemindai sederhana
+
+Smell bisa dicari lewat alat otomatis seperti ESLint, tapi cara kerjanya mudah ditiru. Skrip berikut membaca potongan kode sebagai teks lalu melaporkan angka ajaib dan fungsi dengan parameter terlalu banyak.
+
+```js
+const source = [
+  'function price(base, tax, fee, promo, region, vip) {',
+  '  const withTax = base * 1.11;',
+  '  if (vip) return withTax - 2500;',
+  '  return withTax + fee;',
+  '}',
+  'function ok(a) {',
+  '  return a + 1;',
+  '}',
+];
+
+const magic = [];
+source.forEach((line, index) => {
+  const numbers = line.match(/\b\d[\d.]*\b/g) ?? [];
+  for (const n of numbers) {
+    if (n !== '0' && n !== '1') magic.push(`baris ${index + 1}: ${n}`);
+  }
+});
+console.log(magic.join('\n'));
+
+for (const line of source) {
+  const match = line.match(/^function (\w+)\(([^)]*)\)/);
+  if (match && match[2].split(',').length > 4) {
+    console.log(`${match[1]} punya ${match[2].split(',').length} parameter`);
+  }
+}
+```
+
+```text
+baris 2: 1.11
+baris 3: 2500
+price punya 6 parameter
+```
+
+Hasilnya menunjuk tiga tempat: pajak 11 persen dan potongan 2500 yang nggak punya nama, serta fungsi `price` yang menerima enam parameter. Pemindai ini sengaja dibuat kasar. Alat sungguhan membaca struktur kode, bukan baris teks.
+
+## Smell bukan perintah
+
+Jangan merapikan semua smell yang kamu temukan. Rapikan yang menghambat pekerjaanmu sekarang: kode yang sedang kamu ubah, atau kode yang sering memicu bug. Kode jelek yang nggak pernah disentuh dan nggak pernah rusak boleh dibiarkan. Waktu terbaik untuk merapikan ialah tepat sebelum menambah fitur di area itu, karena kamu sedang membacanya dengan teliti.
+
+Saat bekerja dengan agent, kamu juga bisa meminta daftar smell dulu tanpa perubahan apa pun, lalu memilih sendiri yang layak dikerjakan. Itu menjaga diff tetap kecil dan mudah ditinjau.
+
+## Ringkasan
+
+- Smell ialah tanda desain yang patut dicurigai, bukan bukti bug.
+- Yang sering muncul: fungsi panjang, angka ajaib, parameter berlebihan, duplikasi, dan cabang bersarang dalam.
+- Alat pemindai membantu menemukan smell, tapi keputusan merapikan tetap di tanganmu.
+- Rapikan yang menghambat pekerjaanmu sekarang, dan biarkan kode jelek yang nggak pernah disentuh.

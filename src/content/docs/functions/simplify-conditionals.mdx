@@ -1,0 +1,105 @@
+---
+title: Menyederhanakan Kondisi Bersarang
+description: Meratakan if bersarang dengan guard clause, mengganti rangkaian if dengan tabel pencarian, dan menghapus flag boolean yang membingungkan, sambil menjaga hasil tetap sama.
+sidebar:
+  order: 2
+---
+
+Kondisi yang bersarang dalam membuat pembaca harus mengingat banyak syarat sekaligus. Tiga teknik di bab ini meratakannya: guard clause, tabel pencarian, dan menghapus flag.
+
+## Guard clause: tangani yang aneh dulu
+
+Alih-alih membungkus jalur utama di dalam `if` berlapis, tangani kasus pengecualian di awal dan langsung keluar. Jalur utama jadi lurus di sisi kiri, tanpa lekukan.
+
+Fungsi ini memutuskan apakah pengguna boleh menarik uang. Kondisinya benar, tapi bersarang tiga lapis.
+
+```js
+function canWithdrawOld(user, amount) {
+  let result = false;
+  if (user) {
+    if (user.active) {
+      if (amount > 0) {
+        if (user.balance >= amount) {
+          result = true;
+        }
+      }
+    }
+  }
+  return result;
+}
+
+console.log(canWithdrawOld({ active: true, balance: 100 }, 50));
+console.log(canWithdrawOld({ active: false, balance: 100 }, 50));
+```
+
+```text
+true
+false
+```
+
+Dengan guard clause, tiap syarat yang gagal langsung mengembalikan `false`, dan hanya kasus yang lolos semuanya yang sampai di baris terakhir.
+
+```js
+function canWithdraw(user, amount) {
+  if (!user) return false;
+  if (!user.active) return false;
+  if (amount <= 0) return false;
+  return user.balance >= amount;
+}
+
+console.log(canWithdraw({ active: true, balance: 100 }, 50));
+console.log(canWithdraw({ active: false, balance: 100 }, 50));
+console.log(canWithdraw(null, 50));
+```
+
+```text
+true
+false
+false
+```
+
+## Tabel pencarian menggantikan if berantai
+
+Rangkaian `if` atau `switch` yang cuma memetakan satu nilai ke nilai lain bisa diganti objek. Datanya terpisah dari logikanya, dan menambah baris baru tinggal menambah satu entri.
+
+```js
+function shippingDaysOld(zone) {
+  if (zone === 'jawa') return 2;
+  else if (zone === 'sumatra') return 4;
+  else if (zone === 'kalimantan') return 5;
+  else return 7;
+}
+
+const SHIPPING_DAYS = { jawa: 2, sumatra: 4, kalimantan: 5 };
+const DEFAULT_DAYS = 7;
+const shippingDays = (zone) => SHIPPING_DAYS[zone] ?? DEFAULT_DAYS;
+
+for (const zone of ['jawa', 'sumatra', 'papua']) {
+  console.log(zone, shippingDaysOld(zone) === shippingDays(zone));
+}
+```
+
+```text
+jawa true
+sumatra true
+papua true
+```
+
+Satu jebakan: `SHIPPING_DAYS['toString']` mengembalikan fungsi bawaan objek. Kalau kunci bisa berasal dari pengguna, pakai `Map` atau objek tanpa prototipe.
+
+## Flag boolean yang membingungkan
+
+Parameter boolean seperti `render(data, true, false)` nggak bisa dibaca di tempat pemanggilan. Ganti dengan dua fungsi bernama jelas, atau objek opsi dengan nama. Pemanggilan `render(data, { compact: true })` menjelaskan dirinya sendiri.
+
+Perhatikan bahwa guard clause mengubah bentuk kode tapi nggak mengubah hasilnya. Karena itu tes yang sama harus lolos sebelum dan sesudah. Kalau kamu merasa perlu mengubah tes, berhenti sejenak: ada kemungkinan perilakunya ikut berubah tanpa sengaja.
+
+## Jangan menyederhanakan sampai hilang arti
+
+Meratakan kondisi punya batas. Kalau tiga guard clause berurutan mulai terasa seperti daftar aturan yang acak, mungkin yang kamu butuhkan ialah fungsi bernama untuk mengelompokkannya, misalnya `isEligible(user)`. Dan hati-hati dengan kondisi yang punya efek samping di tengahnya: memindahkan `return` lebih awal bisa melewati pembersihan yang tadinya selalu jalan. Selalu baca ulang apa yang terjadi di jalur yang kamu potong.
+
+## Ringkasan
+
+- Guard clause menangani kasus pengecualian di awal, sehingga jalur utama tetap lurus.
+- Tabel pencarian menggantikan if berantai yang memetakan satu nilai ke nilai lain.
+- Parameter boolean sulit dibaca di tempat pemanggilan. Ganti dengan nama atau objek opsi.
+- Hasil sebelum dan sesudah harus sama. Tes yang perlu diubah ialah tanda bahaya.

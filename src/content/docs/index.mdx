@@ -1,0 +1,229 @@
+---
+title: Learn Refactoring
+description: "Belajar refactoring dalam bahasa Indonesia: code smell, extract function, menyederhanakan kondisi, menghapus duplikasi, dan mengubah kode lama dengan aman, termasuk saat dikerjakan AI agent."
+template: splash
+hero:
+  tagline: Refactoring ialah mengubah susunan kode tanpa mengubah perilakunya. Pelajari langkah kecil yang aman, dan cara memastikan agent nggak diam-diam mengubah perilaku.
+  image:
+    file: ../../assets/hero.svg
+    alt: ""
+  actions:
+    - text: Mulai belajar
+      link: getting-started/what-is-refactoring/
+      icon: right-arrow
+    - text: Langsung ke Extract Function
+      link: functions/extract-function/
+      variant: minimal
+---
+
+import { Icon } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>6</strong><span>bagian materi</span></div>
+	<div><strong>26</strong><span>blok kode untuk dicoba</span></div>
+</div>
+
+## Isi materi
+
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="2">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Arti refactoring dan tes karakterisasi sebagai jaring pengaman.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
+<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="getting-started/what-is-refactoring/" title="Memahami refactoring sebagai perubahan struktur kode tanpa mengubah perilakunya, dua topi yang nggak boleh dipakai bersamaan, dan cara membuktikan bahwa perilakunya benar-benar sama.">Apa Itu Refactoring</a><small>3 mnt</small></li>
+<li><a href="getting-started/characterization-tests/" title="Mengunci perilaku kode lama yang belum punya tes dengan mencatat keluarannya dulu, lalu memakai catatan itu untuk mengecek bahwa refactor nggak mengubah apa pun.">Tes Karakterisasi sebagai Jaring Pengaman</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="smells" data-total="2">
+<img class="chap__art" src="sections/smells.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Bau Kode
+
+<p class="chap__desc">Mengenali code smell, nama yang buruk, dan komentar yang menggantikan kode jelas.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Bau Kode">
+<form method="dialog" class="chap__dialog-head"><strong>Bau Kode</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="smells/code-smells/" title="Mengenali tanda-tanda kode yang perlu dirapikan, yaitu fungsi panjang, angka ajaib, parameter berlebihan, dan duplikasi, lalu memeriksanya dengan pemindai sederhana.">Mengenali Code Smell</a><small>3 mnt</small></li>
+<li><a href="smells/naming-comments/" title="Mengganti komentar penjelas dengan nama yang menjelaskan sendiri, dan menyisakan komentar hanya untuk alasan di balik kode, dengan contoh sebelum dan sesudah.">Nama yang Jelas dan Komentar yang Berguna</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="functions" data-total="2">
+<img class="chap__art" src="sections/functions.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Fungsi
+
+<p class="chap__desc">Memecah fungsi panjang dan menyederhanakan kondisi bersarang.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Fungsi">
+<form method="dialog" class="chap__dialog-head"><strong>Fungsi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="functions/extract-function/" title="Memecah fungsi panjang menjadi fungsi kecil bernama jelas dengan teknik extract function, langkah demi langkah, sambil menjaga hasilnya tetap sama di tiap langkah.">Extract Function</a><small>3 mnt</small></li>
+<li><a href="functions/simplify-conditionals/" title="Meratakan if bersarang dengan guard clause, mengganti rangkaian if dengan tabel pencarian, dan menghapus flag boolean yang membingungkan, sambil menjaga hasil tetap sama.">Menyederhanakan Kondisi Bersarang</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="structure" data-total="2">
+<img class="chap__art" src="sections/structure.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Struktur
+
+<p class="chap__desc">Menghapus duplikasi dan merapikan data serta parameter.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Struktur">
+<form method="dialog" class="chap__dialog-head"><strong>Struktur</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="structure/remove-duplication/" title="Menyatukan kode yang berulang lewat fungsi bersama, aturan tiga kali sebelum mengabstraksi, dan cara membedakan duplikasi yang sungguhan dengan kemiripan yang kebetulan.">Menghapus Duplikasi dengan Hati-hati</a><small>3 mnt</small></li>
+<li><a href="structure/data-and-parameters/" title="Menyederhanakan daftar parameter panjang dengan objek opsi, mengelompokkan data yang selalu bepergian bersama, dan memberi nilai bawaan agar pemanggilan lebih jelas.">Merapikan Data dan Parameter</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="legacy" data-total="2">
+<img class="chap__art" src="sections/legacy.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Kode Lama
+
+<p class="chap__desc">Mengubah sistem lama lewat langkah kecil dan menghapus kode mati dengan aman.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Kode Lama">
+<form method="dialog" class="chap__dialog-head"><strong>Kode Lama</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="legacy/small-steps/" title="Mengganti API internal tanpa merusak pemakainya lewat parallel change, yaitu menambah versi baru, memindahkan pemanggil satu per satu, lalu menghapus yang lama.">Mengubah Kode Lama dalam Langkah Kecil</a><small>3 mnt</small></li>
+<li><a href="legacy/safe-deletion/" title="Menemukan fungsi yang nggak dipakai lewat pencarian referensi, memastikan nggak ada pemakaian dinamis, menghapusnya dalam commit terpisah, dan mengandalkan riwayat git untuk memulihkannya.">Menghapus Kode Mati dengan Aman</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="agent" data-total="2">
+<img class="chap__art" src="sections/agent.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Bersama Agent
+
+<p class="chap__desc">Memberi tugas refactor ke agent dan memeriksa diff-nya.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Bersama Agent">
+<form method="dialog" class="chap__dialog-head"><strong>Bersama Agent</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="agent/refactor-with-agent/" title="Menulis tugas refactor yang bisa dikerjakan agent dengan aman, yaitu cakupan yang sempit, tes yang dikunci dulu, batas berkas yang boleh diubah, dan pemeriksaan diff setelahnya.">Menyerahkan Refactor ke AI Agent</a><small>3 mnt</small></li>
+<li><a href="agent/reviewing-refactor-diffs/" title="Membaca diff refactor dengan mata curiga, mengenali tanda-tanda perilaku yang berubah diam-diam seperti kondisi yang bergeser, angka yang berubah, dan error handling yang hilang, dengan pemindai diff sederhana.">Meninjau Diff Refactor dari Agent</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+
+<a class="sample-link" href="functions/extract-function/">Dari bab Extract Function</a>
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><span>refactor.js</span></div><pre>{"const items = [{ price: 10, qty: 2 }, { price: 5, qty: 3 }];\nconst total = items.reduce((sum, i) => sum + i.price * i.qty, 0);\nconsole.log(total);"}</pre><pre>{"35"}</pre></div>
+
+</div>
+
+## Cocok untuk siapa
+
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang mewarisi kode orang lain</li><li>Yang ingin merapikan kode tanpa takut merusaknya</li><li>Yang memberi tugas refactor ke AI agent</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>JavaScript dasar dan Node.js 22 ke atas</li><li>Pernah menulis tes sederhana lebih baik, tapi nggak wajib</li><li>Git untuk melihat diff</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Bisa mengubah struktur kode dalam langkah kecil</li><li>Bisa memakai tes sebagai jaring pengaman</li><li>Bisa memeriksa bahwa refactor nggak mengubah perilaku</li></ul></div>
+</div>
+
+## Jalur belajar
+
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/what-is-refactoring/">Apa Itu Refactoring</a><a href="getting-started/characterization-tests/">Tes Karakterisasi sebagai Jaring Pengaman</a></span></li>
+<li><strong>Bau Kode</strong><span><a href="smells/code-smells/">Mengenali Code Smell</a><a href="smells/naming-comments/">Nama yang Jelas dan Komentar yang Berguna</a></span></li>
+<li><strong>Fungsi</strong><span><a href="functions/extract-function/">Extract Function</a><a href="functions/simplify-conditionals/">Menyederhanakan Kondisi Bersarang</a></span></li>
+<li><strong>Struktur</strong><span><a href="structure/remove-duplication/">Menghapus Duplikasi dengan Hati-hati</a><a href="structure/data-and-parameters/">Merapikan Data dan Parameter</a></span></li>
+<li><strong>Kode Lama</strong><span><a href="legacy/small-steps/">Mengubah Kode Lama dalam Langkah Kecil</a><a href="legacy/safe-deletion/">Menghapus Kode Mati dengan Aman</a></span></li>
+<li><strong>Bersama Agent</strong><span><a href="agent/refactor-with-agent/">Menyerahkan Refactor ke AI Agent</a><a href="agent/reviewing-refactor-diffs/">Meninjau Diff Refactor dari Agent</a></span></li>
+</ol>
+
+## Cara belajar di sini
+
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+</div>
+
+## Pertanyaan umum
+
+<div class="faq">
+<details>
+<summary>Bedanya dengan menulis ulang?</summary>
+<p>Menulis ulang membuang kode lama. Refactoring mengubahnya bertahap, dan tes tetap hijau di setiap langkah.</p>
+</details>
+<details>
+<summary>Perlu tes dulu?</summary>
+<p>Ya, minimal tes yang mengunci perilaku sekarang. Itu dibahas di bab kedua.</p>
+</details>
+<details>
+<summary>Kapan sebaiknya nggak refactor?</summary>
+<p>Saat nggak ada cara memeriksa perilaku, atau saat tenggat memaksa. Bab kode lama membahas cara memulai kecil.</p>
+</details>
+</div>
+
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Apa Itu Refactoring</span></div>
+<a href="getting-started/what-is-refactoring/">Buka bab</a>
+</div>

@@ -1,0 +1,74 @@
+---
+title: Menghapus Kode Mati dengan Aman
+description: Menemukan fungsi yang nggak dipakai lewat pencarian referensi, memastikan nggak ada pemakaian dinamis, menghapusnya dalam commit terpisah, dan mengandalkan riwayat git untuk memulihkannya.
+sidebar:
+  order: 2
+---
+
+Kode mati ialah kode yang nggak pernah dijalankan. Ia membuat pembaca bertanya-tanya, memperlambat tes, dan menyesatkan saat pencarian. Menghapusnya ialah refactoring dengan manfaat besar dan biaya kecil, asalkan kamu yakin bahwa ia benar-benar mati.
+
+## Mencari referensi
+
+Langkah pertama: hitung berapa kali nama fungsi itu muncul. Kalau hanya muncul di tempat definisinya, kandidat kuat untuk dihapus. Contoh ini membuat proyek kecil dan memeriksa dua fungsi.
+
+```bash
+mkdir -p dead && cd dead
+cat > util.js <<'EOF'
+export function usedHelper() { return 1; }
+export function oldHelper() { return 2; }
+EOF
+cat > main.js <<'EOF'
+import { usedHelper } from './util.js';
+console.log(usedHelper());
+EOF
+for name in usedHelper oldHelper; do
+  echo "$name: $(grep -rw "$name" --include=*.js . | wc -l)"
+done
+```
+
+```text
+usedHelper: 3
+oldHelper: 1
+```
+
+`usedHelper` muncul tiga kali (definisi, impor, dan pemakaian), tapi `oldHelper` cuma sekali, yaitu definisinya sendiri. Opsi `-w` mencari kata utuh supaya `oldHelperV2` nggak ikut terhitung.
+
+## Pemakaian yang nggak terlihat
+
+Pencarian teks bisa tertipu. Sebelum menghapus, periksa empat kemungkinan:
+
+- Pemanggilan dinamis, misalnya `handlers[name]()` atau `obj['oldHelper']`.
+- Nama yang diekspor ke paket lain atau dipakai skrip di luar repositori.
+- Pemakaian lewat konfigurasi, seperti nama fungsi di berkas YAML atau JSON.
+- Pemakaian di tes, karena tes yang menjalankan kode mati membuatnya tampak hidup.
+
+Pencarian ke seluruh repositori, termasuk berkas non-JavaScript, menangkap sebagian besar kasus itu. Kalau ragu, ubah fungsinya dulu supaya mencatat log saat dipanggil, rilis, dan tunggu beberapa waktu. Kalau log-nya sepi, hapus.
+
+## Hapus dalam commit terpisah
+
+Hapus kode mati dalam commit tersendiri, bukan bersama perubahan lain. Kalau ternyata ada yang masih butuh, kamu bisa membatalkan satu commit itu tanpa menyentuh hal lain. Riwayat git menyimpan semuanya, jadi jangan menyisakan kode yang dikomentari "jaga-jaga". Kode yang dikomentari nggak diuji, cepat usang, dan membuat berkas berantakan.
+
+```bash
+git init -q -b main
+git config user.email "kamu@example.com"
+git config user.name "Kamu"
+git add . && git commit -q -m "add helpers"
+sed -i '/oldHelper/d' util.js
+git commit -qam "remove unused oldHelper"
+git log --oneline | wc -l
+git log -S"oldHelper" --oneline | wc -l
+```
+
+```text
+2
+2
+```
+
+Opsi `-S` mencari commit yang menambah atau menghapus teks itu. Dua commit muncul: yang menambahnya dan yang menghapusnya. Itulah cara menemukan kembali kode yang sudah dibuang, kalau suatu saat dibutuhkan.
+
+## Ringkasan
+
+- Hitung referensi nama fungsi dengan pencarian kata utuh. Satu kemunculan berarti cuma definisinya.
+- Waspadai pemanggilan dinamis, ekspor ke luar repositori, konfigurasi, dan tes yang memakai kode mati.
+- Hapus dalam commit terpisah supaya mudah dibatalkan.
+- Jangan menyimpan kode yang dikomentari. Riwayat git sudah menyimpannya, dan `git log -S` menemukannya kembali.

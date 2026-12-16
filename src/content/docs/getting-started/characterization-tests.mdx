@@ -1,0 +1,106 @@
+---
+title: Tes Karakterisasi sebagai Jaring Pengaman
+description: Mengunci perilaku kode lama yang belum punya tes dengan mencatat keluarannya dulu, lalu memakai catatan itu untuk mengecek bahwa refactor nggak mengubah apa pun.
+sidebar:
+  order: 2
+---
+
+Refactoring yang aman butuh cara untuk tahu bahwa perilakunya nggak berubah. Kalau kode lamanya belum punya tes, kamu nggak perlu menebak spesifikasinya. Cukup catat apa yang dilakukannya sekarang.
+
+## Mencatat apa adanya
+
+Tes karakterisasi nggak menjawab "apa yang seharusnya terjadi", tapi "apa yang terjadi sekarang". Kamu menjalankan kodenya dengan beberapa input, melihat keluarannya, lalu menuliskan keluaran itu sebagai pernyataan tes. Kalau ada hasil yang aneh, catat juga, karena pengguna mungkin sudah bergantung padanya.
+
+Fungsi ongkos kirim berikut berisi aturan yang nggak ada dokumentasinya.
+
+```js
+function shipping(weight, zone) {
+  if (zone === 'A') {
+    if (weight <= 1) return 5;
+    else if (weight <= 5) return 8;
+    else return 8 + (weight - 5) * 2;
+  } else {
+    if (weight === 0) return 10;
+    return 12 + weight * 3;
+  }
+}
+
+for (const zone of ['A', 'B']) {
+  for (const weight of [0, 1, 3, 5, 8]) {
+    console.log(zone, weight, shipping(weight, zone));
+  }
+}
+```
+
+```text
+A 0 5
+A 1 5
+A 3 8
+A 5 8
+A 8 14
+B 0 10
+B 1 15
+B 3 21
+B 5 27
+B 8 36
+```
+
+Perhatikan satu keanehan: zona B dengan berat 0 dikenai 10, tapi berat 1 dikenai 15, bukan nilai yang mulus. Mungkin ada aturan bisnis di baliknya, mungkin juga bug lama. Untuk refactoring, kamu cukup menguncinya apa adanya.
+
+## Mengunci lewat snapshot
+
+Menulis puluhan pernyataan satu per satu melelahkan. Cara lebih cepat: hasilkan keluaran untuk sekumpulan input, ubah jadi satu teks, dan simpan sebagai pembanding. Setelah refactor, hasilkan lagi dan bandingkan. Teknik ini disebut snapshot atau golden master.
+
+```js
+import assert from 'node:assert/strict';
+
+function shippingOld(weight, zone) {
+  if (zone === 'A') {
+    if (weight <= 1) return 5;
+    else if (weight <= 5) return 8;
+    else return 8 + (weight - 5) * 2;
+  } else {
+    if (weight === 0) return 10;
+    return 12 + weight * 3;
+  }
+}
+
+function shippingNew(weight, zone) {
+  if (zone !== 'A') return weight === 0 ? 10 : 12 + weight * 3;
+  if (weight <= 1) return 5;
+  if (weight <= 5) return 8;
+  return 8 + (weight - 5) * 2;
+}
+
+function snapshot(fn) {
+  const rows = [];
+  for (const zone of ['A', 'B', 'C']) {
+    for (let weight = 0; weight <= 20; weight++) rows.push(`${zone}${weight}=${fn(weight, zone)}`);
+  }
+  return rows.join(';');
+}
+
+assert.equal(snapshot(shippingNew), snapshot(shippingOld));
+console.log('snapshot sama untuk 63 kombinasi');
+```
+
+```text
+snapshot sama untuk 63 kombinasi
+```
+
+`assert.equal` akan melempar error dan menghentikan program kalau satu saja kombinasi berbeda. Cakupan snapshot ini cuma sebaik input yang kamu pilih, jadi sertakan nol, batas antar-cabang, dan angka besar.
+
+## Kapan tes ini dibuang
+
+Tes karakterisasi ialah perancah. Begitu kamu paham aturan sebenarnya, ganti dengan tes yang menjelaskan maksud, misalnya "paket sampai 1 kg di zona A kena 5". Jangan biarkan snapshot raksasa jadi satu-satunya tes selamanya, karena saat gagal, ia nggak memberi tahu aturan mana yang rusak.
+
+## Hati-hati dengan hasil yang acak
+
+Snapshot hanya berguna kalau kodenya deterministik. Kalau fungsi memakai waktu sekarang, angka acak, atau urutan hasil yang nggak dijamin, dua kali jalan memberi hasil berbeda dan snapshot selalu gagal. Suntikkan nilai-nilai itu sebagai parameter selama tes, misalnya jam yang bisa kamu atur, supaya keluarannya tetap.
+
+## Ringkasan
+
+- Tes karakterisasi mencatat perilaku kode saat ini, bukan perilaku yang seharusnya.
+- Catat keanehan apa adanya. Memperbaikinya ialah pekerjaan terpisah setelah refactor.
+- Snapshot membandingkan keluaran lama dan baru pada banyak input sekaligus.
+- Pilih input yang menyentuh semua cabang, dan ganti snapshot dengan tes yang menjelaskan maksud begitu aturannya jelas.
