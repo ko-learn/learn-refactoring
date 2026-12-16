@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn Refactoring',
-			description: "Learn refactoring in English: code smells, extract function, simplifying conditions, removing duplication, and changing old code safely, including when an AI agent does the work.",
+			description: "Learn refactoring: code smells, extract function, simplifying conditions, removing duplication, and changing old code safely, including when an AI agent does the work.",
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,
