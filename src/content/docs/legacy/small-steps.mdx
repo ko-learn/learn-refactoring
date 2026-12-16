@@ -7,6 +7,8 @@ sidebar:
 
 Kode lama biasanya dipakai di banyak tempat yang nggak semuanya kamu kenal. Mengganti sebuah fungsi sekaligus di semua tempat berisiko, dan kalau gagal, sulit mundur. Parallel change memecah perubahan itu jadi langkah-langkah yang masing-masing aman dan bisa dikirim sendiri.
 
+![Ilustrasi untuk bab Mengubah Kode Lama dalam Langkah Kecil](../../../assets/chapter-art/legacy-small-steps.svg)
+
 ## Tiga fase: tambah, pindah, hapus
 
 Teknik ini juga disebut expand and contract. Fase pertama memperluas: kamu menambahkan versi baru berdampingan dengan yang lama. Fase kedua memindahkan pemanggil ke versi baru, satu per satu. Fase ketiga menyempit: setelah nggak ada lagi pemanggil, versi lama dihapus. Selama proses, sistem selalu dalam keadaan jalan.
