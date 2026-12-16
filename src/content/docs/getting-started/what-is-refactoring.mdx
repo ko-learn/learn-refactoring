@@ -1,23 +1,23 @@
 ---
-title: Apa Itu Refactoring
-description: Memahami refactoring sebagai perubahan struktur kode tanpa mengubah perilakunya, dua topi yang nggak boleh dipakai bersamaan, dan cara membuktikan bahwa perilakunya benar-benar sama.
+title: "What Is Refactoring"
+description: "Understand refactoring as changing the structure of code without changing its behavior, the two hats you must not wear at once, and how to prove the behavior is really the same."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Refactoring ialah mengubah susunan kode supaya lebih mudah dibaca dan diubah, tanpa mengubah apa yang dilakukan kode itu bagi pengguna. Kalau hasilnya berubah, itu bukan refactoring, melainkan perubahan fitur atau bug baru.
+Refactoring is changing how code is arranged so it is easier to read and change, without changing what the code does for users. If the result changes, it isn't refactoring, it is a feature change or a new bug.
 
-![Ilustrasi untuk bab Apa Itu Refactoring](../../../assets/chapter-art/getting-started-what-is-refactoring.svg)
+![Illustration for the chapter What Is Refactoring](../../../assets/chapter-art/getting-started-what-is-refactoring.svg)
 
-## Dua topi
+## Two hats
 
-Saat bekerja, kamu memakai salah satu dari dua topi. Dengan topi fitur, kamu menambah perilaku baru dan tes baru. Dengan topi refactoring, kamu nggak menambah perilaku apa pun, dan semua tes yang ada harus tetap lolos tanpa diubah. Masalah muncul waktu dua topi dipakai sekaligus: kamu merapikan sambil menambah fitur, lalu satu tes gagal dan nggak jelas penyebabnya. Pisahkan keduanya dalam commit yang berbeda.
+While working, you wear one of two hats. With the feature hat, you add new behavior and new tests. With the refactoring hat, you add no behavior at all, and every existing test must keep passing without being changed. Trouble starts when both hats are worn at once: you tidy while adding a feature, then one test fails and it isn't clear why. Keep the two in separate commits.
 
-## Contoh: dari berantakan ke rapi
+## Example: from messy to tidy
 
-Fungsi ini menghitung total belanja. Ia benar, tapi isinya campur aduk: perulangan manual, perbandingan longgar, dan cabang `else` yang nggak melakukan apa-apa.
+This function computes a shopping total. It is correct, but its insides are a mix: a manual loop, loose comparisons, and an `else` branch that does nothing.
 
 ```js
 function totalOld(items, vip) {
@@ -43,7 +43,7 @@ console.log(totalOld([{ price: 60, qty: 2 }], true));
 103
 ```
 
-Versi rapinya memberi nama pada setiap aturan dan memecah pekerjaan jadi fungsi kecil. Aturan bisnisnya persis sama.
+The tidy version names every rule and splits the work into small functions. The business rules are exactly the same.
 
 ```js
 const VIP_DISCOUNT = 0.1;
@@ -68,9 +68,9 @@ console.log(totalNew([{ price: 60, qty: 2 }], true));
 103
 ```
 
-## Membuktikan perilaku sama
+## Proving the behavior is the same
 
-Dua keluaran yang sama untuk satu input belum cukup. Bandingkan versi lama dan baru pada banyak input sekaligus, termasuk batas-batasnya: keranjang kosong, tepat di angka 100, dan pelanggan VIP.
+The same output for one input isn't enough. Compare the old and new versions on many inputs at once, including the edges: an empty cart, exactly 100, and a VIP customer.
 
 ```js
 function totalOld(items, vip) {
@@ -95,24 +95,24 @@ for (const cart of carts) {
     if (totalOld(cart, vip) === totalNew(cart, vip)) same++;
   }
 }
-console.log(`sama pada ${same} dari 8 kasus`);
+console.log(`same on ${same} of 8 cases`);
 ```
 
 ```text
-sama pada 8 dari 8 kasus
+same on 8 of 8 cases
 ```
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent bilang "sudah dirapikan", minta ia menjalankan tes yang ada dan melaporkan hasilnya. Lalu periksa diff: kalau ada berkas tes yang ikut berubah, anggap itu bukan refactoring murni sampai terbukti sebaliknya.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent says "it's tidied up", ask it to run the existing tests and report the result. Then check the diff: if a test file changed too, treat it as not a pure refactoring until proven otherwise.
 </Aside>
 
-## Kapan sebaiknya jangan merapikan
+## When not to tidy
 
-Refactoring butuh jaring pengaman. Kalau belum ada tes dan nggak ada cara lain untuk memeriksa perilaku, tulis tes dulu. Kalau kode itu akan dibuang bulan depan, merapikannya membuang waktu. Dan kalau tenggat sedang menekan, rapikan secukupnya di area yang kamu ubah saja. Aturan praktisnya: tinggalkan tempat yang kamu sentuh sedikit lebih bersih dari saat kamu datang.
+Refactoring needs a safety net. If there are no tests and no other way to check behavior, write tests first. If the code will be thrown away next month, tidying it wastes time. And when a deadline is pressing, tidy just enough in the area you are changing. A practical rule: leave the place you touch a little cleaner than you found it.
 
-## Ringkasan
+## Summary
 
-- Refactoring mengubah struktur kode tanpa mengubah perilaku yang terlihat dari luar.
-- Pakai satu topi sekaligus: fitur atau refactoring, dan pisahkan keduanya dalam commit berbeda.
-- Beri nama pada angka ajaib dan pecah fungsi panjang menjadi fungsi kecil yang punya satu tugas.
-- Buktikan perilaku sama dengan membandingkan versi lama dan baru pada banyak input, termasuk kasus batas.
+- Refactoring changes the structure of code without changing behavior visible from outside.
+- Wear one hat at a time: feature or refactoring, and keep them in separate commits.
+- Give magic numbers names and split long functions into small ones that each have one job.
+- Prove the behavior is the same by comparing old and new versions on many inputs, including edge cases.

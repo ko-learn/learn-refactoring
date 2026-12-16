@@ -1,17 +1,17 @@
 ---
-title: Menghapus Kode Mati dengan Aman
-description: Menemukan fungsi yang nggak dipakai lewat pencarian referensi, memastikan nggak ada pemakaian dinamis, menghapusnya dalam commit terpisah, dan mengandalkan riwayat git untuk memulihkannya.
+title: "Deleting Dead Code Safely"
+description: "Find unused functions by searching for references, make sure nothing uses them dynamically, delete them in a separate commit, and rely on git history to recover them."
 sidebar:
   order: 2
 ---
 
-Kode mati ialah kode yang nggak pernah dijalankan. Ia membuat pembaca bertanya-tanya, memperlambat tes, dan menyesatkan saat pencarian. Menghapusnya ialah refactoring dengan manfaat besar dan biaya kecil, asalkan kamu yakin bahwa ia benar-benar mati.
+Dead code is code that never runs. It makes readers wonder, slows down tests, and misleads searches. Deleting it is a refactoring with a big benefit and a small cost, as long as you are sure it is really dead.
 
-![Ilustrasi untuk bab Menghapus Kode Mati dengan Aman](../../../assets/chapter-art/legacy-safe-deletion.svg)
+![Illustration for the chapter Deleting Dead Code Safely](../../../assets/chapter-art/legacy-safe-deletion.svg)
 
-## Mencari referensi
+## Searching for references
 
-Langkah pertama: hitung berapa kali nama fungsi itu muncul. Kalau hanya muncul di tempat definisinya, kandidat kuat untuk dihapus. Contoh ini membuat proyek kecil dan memeriksa dua fungsi.
+The first step: count how many times the function name appears. If it appears only where it is defined, it is a strong candidate for deletion. This example builds a small project and checks two functions.
 
 ```bash
 mkdir -p dead && cd dead
@@ -33,27 +33,27 @@ usedHelper: 3
 oldHelper: 1
 ```
 
-`usedHelper` muncul tiga kali (definisi, impor, dan pemakaian), tapi `oldHelper` cuma sekali, yaitu definisinya sendiri. Opsi `-w` mencari kata utuh supaya `oldHelperV2` nggak ikut terhitung.
+`usedHelper` appears three times (the definition, an import, and a usage), but `oldHelper` appears only once, in its own definition. The `-w` option searches for whole words so `oldHelperV2` isn't counted.
 
-## Pemakaian yang nggak terlihat
+## Usage you can't see
 
-Pencarian teks bisa tertipu. Sebelum menghapus, periksa empat kemungkinan:
+A text search can be fooled. Before deleting, check four possibilities:
 
-- Pemanggilan dinamis, misalnya `handlers[name]()` atau `obj['oldHelper']`.
-- Nama yang diekspor ke paket lain atau dipakai skrip di luar repositori.
-- Pemakaian lewat konfigurasi, seperti nama fungsi di berkas YAML atau JSON.
-- Pemakaian di tes, karena tes yang menjalankan kode mati membuatnya tampak hidup.
+- Dynamic calls, such as `handlers[name]()` or `obj['oldHelper']`.
+- Names exported to another package or used by scripts outside the repository.
+- Usage through configuration, like a function name in a YAML or JSON file.
+- Usage in tests, because a test that runs dead code makes it look alive.
 
-Pencarian ke seluruh repositori, termasuk berkas non-JavaScript, menangkap sebagian besar kasus itu. Kalau ragu, ubah fungsinya dulu supaya mencatat log saat dipanggil, rilis, dan tunggu beberapa waktu. Kalau log-nya sepi, hapus.
+A search across the whole repository, including non-JavaScript files, catches most of those cases. If you're unsure, first change the function so it logs when called, release, and wait a while. If the log stays quiet, delete it.
 
-## Hapus dalam commit terpisah
+## Delete in a separate commit
 
-Hapus kode mati dalam commit tersendiri, bukan bersama perubahan lain. Kalau ternyata ada yang masih butuh, kamu bisa membatalkan satu commit itu tanpa menyentuh hal lain. Riwayat git menyimpan semuanya, jadi jangan menyisakan kode yang dikomentari "jaga-jaga". Kode yang dikomentari nggak diuji, cepat usang, dan membuat berkas berantakan.
+Delete dead code in a commit of its own, not together with other changes. If it turns out something still needs it, you can revert that one commit without touching anything else. Git history keeps everything, so don't leave code commented out "just in case". Commented-out code isn't tested, goes stale fast, and clutters the file.
 
 ```bash
 git init -q -b main
-git config user.email "kamu@example.com"
-git config user.name "Kamu"
+git config user.email "you@example.com"
+git config user.name "You"
 git add . && git commit -q -m "add helpers"
 sed -i '/oldHelper/d' util.js
 git commit -qam "remove unused oldHelper"
@@ -66,11 +66,11 @@ git log -S"oldHelper" --oneline | wc -l
 2
 ```
 
-Opsi `-S` mencari commit yang menambah atau menghapus teks itu. Dua commit muncul: yang menambahnya dan yang menghapusnya. Itulah cara menemukan kembali kode yang sudah dibuang, kalau suatu saat dibutuhkan.
+The `-S` option looks for commits that added or removed that text. Two commits show up: the one that added it and the one that removed it. That is how you find code that was thrown away, if you ever need it.
 
-## Ringkasan
+## Summary
 
-- Hitung referensi nama fungsi dengan pencarian kata utuh. Satu kemunculan berarti cuma definisinya.
-- Waspadai pemanggilan dinamis, ekspor ke luar repositori, konfigurasi, dan tes yang memakai kode mati.
-- Hapus dalam commit terpisah supaya mudah dibatalkan.
-- Jangan menyimpan kode yang dikomentari. Riwayat git sudah menyimpannya, dan `git log -S` menemukannya kembali.
+- Count references to a function name with a whole-word search. One match means only its definition.
+- Watch for dynamic calls, exports outside the repository, configuration, and tests that use dead code.
+- Delete in a separate commit so it is easy to revert.
+- Don't keep commented-out code. Git history already keeps it, and `git log -S` finds it again.

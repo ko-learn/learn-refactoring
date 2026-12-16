@@ -1,17 +1,17 @@
 ---
-title: Menghapus Duplikasi dengan Hati-hati
-description: Menyatukan kode yang berulang lewat fungsi bersama, aturan tiga kali sebelum mengabstraksi, dan cara membedakan duplikasi yang sungguhan dengan kemiripan yang kebetulan.
+title: "Removing Duplication Carefully"
+description: "Merge repeated code with shared functions, the rule of three before abstracting, and how to tell real duplication from a coincidental resemblance."
 sidebar:
   order: 1
 ---
 
-Duplikasi membuat satu perbaikan harus diulang di banyak tempat, dan satu tempat yang terlewat jadi bug. Tapi menghapus duplikasi dengan sembarangan bisa menghasilkan abstraksi yang lebih sulit dipahami daripada salinan aslinya.
+Duplication means one fix has to be repeated in many places, and one missed place becomes a bug. But removing duplication carelessly can produce an abstraction that is harder to understand than the original copies.
 
-![Ilustrasi untuk bab Menghapus Duplikasi dengan Hati-hati](../../../assets/chapter-art/structure-remove-duplication.svg)
+![Illustration for the chapter Removing Duplication Carefully](../../../assets/chapter-art/structure-remove-duplication.svg)
 
-## Duplikasi yang sungguhan
+## Real duplication
 
-Dua fungsi ini hampir kembar. Bedanya cuma nama bidang yang dibaca.
+These two functions are nearly twins. The only difference is the name of the field they read.
 
 ```js
 function userLabel(user) {
@@ -27,15 +27,15 @@ function productLabel(product) {
 }
 
 console.log(userLabel({ id: 7, name: '  Budi Santoso Putra ' }));
-console.log(productLabel({ sku: 'K-1', title: 'Kopi' }));
+console.log(productLabel({ sku: 'K-1', title: 'Coffee' }));
 ```
 
 ```text
 [7] Budi Santos…
-[K-1] Kopi
+[K-1] Coffee
 ```
 
-Aturan pemotongannya ialah satu keputusan yang tersebar di dua tempat. Kalau batasnya berubah jadi 20 karakter, salah satunya pasti terlupa. Ekstrak bagian yang sama, dan biarkan yang berbeda tetap di pemanggil.
+The truncation rule is one decision spread over two places. If the limit changes to 20 characters, one of them will surely be forgotten. Extract the part that is the same, and leave the part that differs with the caller.
 
 ```js
 const MAX_LABEL = 12;
@@ -49,29 +49,29 @@ const userLabel = (user) => `[${user.id}] ${shorten(user.name)}`;
 const productLabel = (product) => `[${product.sku}] ${shorten(product.title)}`;
 
 console.log(userLabel({ id: 7, name: '  Budi Santoso Putra ' }));
-console.log(productLabel({ sku: 'K-1', title: 'Kopi' }));
+console.log(productLabel({ sku: 'K-1', title: 'Coffee' }));
 ```
 
 ```text
 [7] Budi Santos…
-[K-1] Kopi
+[K-1] Coffee
 ```
 
-## Aturan tiga
+## The rule of three
 
-Satu salinan itu wajar. Dua salinan masih bisa dimaklumi. Pada salinan ketiga, polanya sudah jelas dan kamu tahu persis bagian mana yang sama dan mana yang berbeda. Mengabstraksi terlalu cepat berisiko: kamu menebak bentuk umum dari dua contoh, lalu contoh ketiga nggak cocok dan abstraksinya dipaksa menampung parameter dan pengecualian yang makin banyak.
+One copy is normal. Two copies can still be forgiven. By the third copy, the pattern is clear and you know exactly which parts are the same and which differ. Abstracting too early is risky: you guess the general shape from two examples, then the third example doesn't fit and the abstraction is forced to hold more and more parameters and exceptions.
 
-## Kemiripan yang kebetulan
+## Coincidental resemblance
 
-Dua potongan yang kelihatan sama belum tentu satu keputusan. Aturan pajak pengiriman dan aturan pajak barang mungkin sama hari ini, tapi berubah karena alasan berbeda. Kalau keduanya disatukan, perubahan di salah satunya memaksa kamu menambah cabang `if` di fungsi bersama. Tanyakan: apakah dua potongan ini akan berubah bersamaan, karena alasan yang sama? Kalau jawabannya belum jelas, biarkan duplikat dan catat.
+Two pieces that look the same aren't necessarily one decision. The shipping tax rule and the goods tax rule may be the same today, but they change for different reasons. If you merge them, a change to one forces you to add an `if` branch in the shared function. Ask: will these two pieces change together, for the same reason? If the answer isn't clear, leave the duplicate and make a note.
 
-Gejala abstraksi yang terlalu dini: fungsi bersama yang parameternya terus bertambah, banyak `if (mode === ...)` di dalamnya, dan pemanggil harus mengirim nilai yang nggak relevan untuk melewati cabang yang nggak mereka pakai. Kalau melihat itu, memisahkan kembali sering lebih sehat daripada menambah satu parameter lagi.
+Symptoms of an abstraction made too early: a shared function whose parameters keep growing, lots of `if (mode === ...)` inside, and callers having to pass irrelevant values to skip branches they don't use. When you see that, separating them again is often healthier than adding one more parameter.
 
-Satu catatan praktis untuk kode buatan agent: agent sering menyalin potongan lama dan mengubahnya sedikit, karena itu paling mudah baginya. Kalau kamu melihat dua blok mirip dalam satu diff, tanyakan apakah memang dua keputusan atau satu keputusan yang disalin.
+One practical note for agent-written code: agents often copy an old chunk and change it slightly, because that is the easiest thing for them. If you see two similar blocks in one diff, ask whether they are really two decisions or one decision that was copied.
 
-## Ringkasan
+## Summary
 
-- Duplikasi berarti satu keputusan tersebar di beberapa tempat, sehingga perbaikan mudah terlewat.
-- Ekstrak bagian yang sama, dan biarkan bagian yang berbeda tetap di pemanggil.
-- Tunggu sampai salinan ketiga sebelum mengabstraksi, supaya bentuk umumnya sudah terlihat.
-- Kemiripan yang kebetulan lebih baik dibiarkan terpisah daripada disatukan dengan banyak pengecualian.
+- Duplication means one decision is spread over several places, so fixes are easy to miss.
+- Extract the part that is the same, and leave the part that differs with the caller.
+- Wait for the third copy before abstracting, so the general shape is visible.
+- A coincidental resemblance is better left separate than merged with many exceptions.

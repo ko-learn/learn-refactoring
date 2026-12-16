@@ -1,19 +1,19 @@
 ---
-title: Mengubah Kode Lama dalam Langkah Kecil
-description: Mengganti API internal tanpa merusak pemakainya lewat parallel change, yaitu menambah versi baru, memindahkan pemanggil satu per satu, lalu menghapus yang lama.
+title: "Changing Old Code in Small Steps"
+description: "Replace an internal API without breaking its users through a parallel change: add the new version, move callers over one by one, then remove the old one."
 sidebar:
   order: 1
 ---
 
-Kode lama biasanya dipakai di banyak tempat yang nggak semuanya kamu kenal. Mengganti sebuah fungsi sekaligus di semua tempat berisiko, dan kalau gagal, sulit mundur. Parallel change memecah perubahan itu jadi langkah-langkah yang masing-masing aman dan bisa dikirim sendiri.
+Old code is usually used in many places, and you don't know all of them. Replacing a function everywhere at once is risky, and if it fails, it is hard to back out. Parallel change breaks the change into steps that are each safe and can be shipped on their own.
 
-![Ilustrasi untuk bab Mengubah Kode Lama dalam Langkah Kecil](../../../assets/chapter-art/legacy-small-steps.svg)
+![Illustration for the chapter Changing Old Code in Small Steps](../../../assets/chapter-art/legacy-small-steps.svg)
 
-## Tiga fase: tambah, pindah, hapus
+## Three phases: add, move, remove
 
-Teknik ini juga disebut expand and contract. Fase pertama memperluas: kamu menambahkan versi baru berdampingan dengan yang lama. Fase kedua memindahkan pemanggil ke versi baru, satu per satu. Fase ketiga menyempit: setelah nggak ada lagi pemanggil, versi lama dihapus. Selama proses, sistem selalu dalam keadaan jalan.
+This technique is also called expand and contract. The first phase expands: you add the new version alongside the old one. The second phase moves callers to the new version, one by one. The third phase contracts: once there are no more callers, the old version is deleted. Throughout the process, the system is always running.
 
-Misalkan fungsi `calc(price, qty)` ingin diganti menjadi `lineTotal({ price, qty })`. Langkah pertama menambahkan versi baru dan membuat yang lama memanggilnya, jadi logikanya cuma ada di satu tempat.
+Say the function `calc(price, qty)` should become `lineTotal({ price, qty })`. The first step adds the new version and makes the old one call it, so the logic lives in only one place.
 
 ```js
 function lineTotal({ price, qty }) {
@@ -28,20 +28,20 @@ function calc(price, qty) {
 
 console.log(calc(10, 3));
 console.log(lineTotal({ price: 10, qty: 3 }));
-console.log('panggilan lama:', deprecatedCalls);
+console.log('old calls:', deprecatedCalls);
 ```
 
 ```text
 30
 30
-panggilan lama: 1
+old calls: 1
 ```
 
-Penghitung `deprecatedCalls` ialah alat ukur sederhana. Di sistem nyata, kamu bisa mencatat log setiap pemanggilan versi lama beserta lokasinya, sehingga terlihat siapa saja yang belum pindah.
+The `deprecatedCalls` counter is a simple measuring tool. In a real system, you could log every call to the old version along with its location, so you can see who hasn't moved yet.
 
-## Memindahkan pemanggil
+## Moving the callers
 
-Sekarang pindahkan pemanggil satu per satu, dan jalankan tes setelah tiap perpindahan. Setiap perpindahan kecil bisa jadi satu commit sendiri, jadi kalau ada yang rusak, penyebabnya mudah ditemukan dan dibatalkan tanpa menyentuh yang lain.
+Now move the callers one at a time, and run the tests after each move. Every small move can be its own commit, so if something breaks, the cause is easy to find and revert without touching the rest.
 
 ```bash
 mkdir -p legacy && cd legacy
@@ -63,17 +63,17 @@ grep -ln "calc" *.js | wc -l
 1
 ```
 
-Pada awal ada dua berkas yang memakai `calc`. Setelah `a.js` dipindah, tinggal satu. Perintah `grep` seperti ini jadi daftar kerja: ulangi sampai hasilnya nol.
+At the start, two files use `calc`. After `a.js` is moved, only one remains. A `grep` like this becomes the work list: repeat until the result is zero.
 
-## Menghapus yang lama
+## Removing the old one
 
-Hapus versi lama hanya setelah pencarian menunjukkan nol pemanggil, dan setelah satu siklus rilis berlalu kalau ada pemakai di luar repositori. Pencarian teks bisa melewatkan pemakaian dinamis seperti `obj['calc']` atau nama yang dirangkai dari string, jadi ketelitian tetap perlu. Kalau fungsinya bagian dari paket publik, tandai dulu sebagai deprecated selama beberapa versi sebelum dihapus.
+Remove the old version only after the search shows zero callers, and after one release cycle has passed if there are users outside the repository. A text search can miss dynamic usage like `obj['calc']` or a name built from strings, so care is still needed. If the function is part of a public package, mark it deprecated for a few versions before deleting it.
 
-Alasan teknik ini bermanfaat: tiap langkah bisa dirilis, dan kalau salah satu gagal, kamu mundur satu langkah saja, bukan seluruh perubahan.
+Why this technique helps: every step can be released, and if one fails, you go back one step, not the whole change.
 
-## Ringkasan
+## Summary
 
-- Parallel change terdiri dari tiga fase: tambah versi baru, pindahkan pemanggil, lalu hapus versi lama.
-- Buat versi lama memanggil versi baru supaya logikanya cuma ada di satu tempat.
-- Pindahkan pemanggil satu per satu, dan pakai pencarian teks sebagai daftar kerja sampai hasilnya nol.
-- Hapus versi lama setelah nol pemanggil dan, untuk paket publik, setelah masa deprecation.
+- A parallel change has three phases: add the new version, move the callers, then remove the old version.
+- Make the old version call the new one so the logic lives in only one place.
+- Move callers one at a time, and use a text search as the work list until the result is zero.
+- Remove the old version after zero callers and, for a public package, after the deprecation period.

@@ -1,17 +1,17 @@
 ---
-title: Extract Function
-description: Memecah fungsi panjang menjadi fungsi kecil bernama jelas dengan teknik extract function, langkah demi langkah, sambil menjaga hasilnya tetap sama di tiap langkah.
+title: "Extract Function"
+description: "Break a long function into small, clearly named functions with the extract function technique, step by step, while keeping the result the same at every step."
 sidebar:
   order: 1
 ---
 
-Extract function ialah refactoring yang paling sering dipakai: ambil potongan kode yang punya satu maksud, pindahkan ke fungsi sendiri, dan beri nama yang menjelaskan maksud itu. Hasilnya, fungsi asal terbaca seperti daftar langkah.
+Extract function is the most commonly used refactoring: take a piece of code that has one purpose, move it into its own function, and give it a name that explains that purpose. The result is that the original function reads like a list of steps.
 
-![Ilustrasi untuk bab Extract Function](../../../assets/chapter-art/functions-extract-function.svg)
+![Illustration for the chapter Extract Function](../../../assets/chapter-art/functions-extract-function.svg)
 
-## Satu baris pun boleh diekstrak
+## Even one line can be extracted
 
-Kamu nggak perlu menunggu potongan besar. Kalau satu ekspresi butuh sedetik untuk dipahami, ia layak diberi nama. Contoh paling kecil: menghitung total dari daftar barang.
+You don't need to wait for a big chunk. If one expression takes a second to understand, it deserves a name. The smallest example: computing a total from a list of items.
 
 ```js
 const items = [{ price: 10, qty: 2 }, { price: 5, qty: 3 }];
@@ -23,11 +23,11 @@ console.log(total);
 35
 ```
 
-Pembaca masih harus menguraikan `reduce` untuk tahu isinya. Setelah diekstrak, nama fungsi yang bercerita, dan rumusnya tinggal satu tempat.
+The reader still has to unpack the `reduce` to know what it does. After extraction, the function name tells the story, and the formula lives in one place.
 
-## Mengekstrak dari fungsi panjang
+## Extracting from a long function
 
-Fungsi berikut mencetak struk, tapi mengerjakan tiga hal: menghitung subtotal, menghitung pajak, dan menyusun teks. Tiga hal itu nggak tampak sekilas karena bercampur.
+The function below prints a receipt, but it does three things: computes the subtotal, computes the tax, and builds the text. Those three things aren't obvious at a glance because they are mixed together.
 
 ```js
 function receipt(items) {
@@ -37,23 +37,23 @@ function receipt(items) {
   const lines = [];
   for (const item of items) lines.push(`${item.name} x${item.qty} = ${item.price * item.qty}`);
   lines.push(`Subtotal ${subtotal}`);
-  lines.push(`Pajak ${tax}`);
+  lines.push(`Tax ${tax}`);
   lines.push(`Total ${subtotal + tax}`);
   return lines.join('\n');
 }
 
-console.log(receipt([{ name: 'Kopi', price: 20000, qty: 2 }, { name: 'Roti', price: 15000, qty: 1 }]));
+console.log(receipt([{ name: 'Coffee', price: 20000, qty: 2 }, { name: 'Bread', price: 15000, qty: 1 }]));
 ```
 
 ```text
-Kopi x2 = 40000
-Roti x1 = 15000
+Coffee x2 = 40000
+Bread x1 = 15000
 Subtotal 55000
-Pajak 6050
+Tax 6050
 Total 61050
 ```
 
-Sekarang ekstrak satu per satu. Setelah tiap ekstraksi, jalankan ulang dan pastikan keluarannya sama. Hasil akhirnya:
+Now extract them one at a time. After each extraction, run it again and make sure the output is the same. The final result:
 
 ```js
 const TAX_RATE = 0.11;
@@ -73,33 +73,33 @@ function lineFor(item) {
 function receipt(items) {
   const subtotal = subtotalOf(items);
   const tax = taxOn(subtotal);
-  return [...items.map(lineFor), `Subtotal ${subtotal}`, `Pajak ${tax}`, `Total ${subtotal + tax}`].join('\n');
+  return [...items.map(lineFor), `Subtotal ${subtotal}`, `Tax ${tax}`, `Total ${subtotal + tax}`].join('\n');
 }
 
-console.log(receipt([{ name: 'Kopi', price: 20000, qty: 2 }, { name: 'Roti', price: 15000, qty: 1 }]));
+console.log(receipt([{ name: 'Coffee', price: 20000, qty: 2 }, { name: 'Bread', price: 15000, qty: 1 }]));
 ```
 
 ```text
-Kopi x2 = 40000
-Roti x1 = 15000
+Coffee x2 = 40000
+Bread x1 = 15000
 Subtotal 55000
-Pajak 6050
+Tax 6050
 Total 61050
 ```
 
-Keluarannya identik. Fungsi `receipt` sekarang terbaca seperti rencana: hitung subtotal, hitung pajak, susun baris. Tiap fungsi kecil juga bisa dites sendiri.
+The output is identical. The `receipt` function now reads like a plan: compute the subtotal, compute the tax, build the lines. Each small function can also be tested on its own.
 
-## Panduan memotong
+## Guidance for cutting
 
-Cari bagian yang bisa diberi nama kata kerja yang jujur, seperti `taxOn` atau `lineFor`. Kalau kamu kesulitan memberi nama, kemungkinan potongannya mengerjakan dua hal atau bukan satu kesatuan. Hindari memotong terlalu halus sampai satu fungsi cuma membungkus satu operator tanpa menambah arti. Dan jangan lupa efek samping: fungsi yang diekstrak sebaiknya menerima semua yang dibutuhkan lewat parameter dan mengembalikan hasilnya, bukan mengubah variabel di luar.
+Look for parts you can give an honest verb name, like `taxOn` or `lineFor`. If you struggle to name it, the piece probably does two things or isn't a unit. Avoid cutting so fine that a function only wraps a single operator without adding meaning. And don't forget side effects: an extracted function should take everything it needs through parameters and return its result, instead of changing variables outside.
 
-## Kapan sebuah potongan layak diekstrak
+## When a piece deserves extracting
 
-Ada tiga pertanda. Pertama, kamu merasa perlu menulis komentar untuk menjelaskan satu blok. Komentar itu kandidat nama fungsi. Kedua, blok yang sama muncul di dua tempat atau lebih. Ketiga, kamu ingin mengetes satu bagian tanpa menjalankan seluruh fungsi. Kalau salah satu terpenuhi, ekstrak. Kalau nggak ada satu pun, biarkan, karena fungsi yang dipotong tanpa alasan malah memaksa pembaca melompat-lompat antar-fungsi hanya untuk memahami satu alur.
+There are three signs. First, you feel the need to write a comment to explain a block. That comment is a candidate for a function name. Second, the same block shows up in two or more places. Third, you want to test one part without running the whole function. If any one holds, extract. If none do, leave it, because a function cut up for no reason forces readers to jump between functions just to follow one flow.
 
-## Ringkasan
+## Summary
 
-- Extract function memindahkan potongan berarti ke fungsi bernama, supaya fungsi asal terbaca seperti daftar langkah.
-- Ekstrak satu bagian setiap kali, dan jalankan ulang untuk memastikan hasilnya sama.
-- Nama kata kerja yang jujur menandakan potongan yang tepat. Kesulitan memberi nama menandakan potongan yang salah.
-- Fungsi hasil ekstraksi sebaiknya menerima masukan lewat parameter dan mengembalikan hasil, tanpa mengubah variabel di luar.
+- Extract function moves a meaningful piece into a named function, so the original reads like a list of steps.
+- Extract one piece at a time, and run it again to make sure the result is the same.
+- An honest verb name signals the right piece. Trouble naming it signals the wrong piece.
+- An extracted function should take input through parameters and return a result, without changing outside variables.

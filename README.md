@@ -1,6 +1,6 @@
 # Learn Refactoring
 
-An Indonesian-language website: Merapikan kode dengan aman. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Merapikan kode dengan aman. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-refactoring/.
 
@@ -23,12 +23,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Apa Itu Refactoring, Tes Karakterisasi sebagai Jaring Pengaman |
-| `smells/` | Mengenali Code Smell, Nama yang Jelas dan Komentar yang Berguna, Primitive Obsession |
-| `functions/` | Extract Function, Menyederhanakan Kondisi Bersarang, Dari Loop Panjang ke Pipeline |
-| `structure/` | Menghapus Duplikasi dengan Hati-hati, Merapikan Data dan Parameter, Memisahkan Logika dari I/O |
-| `legacy/` | Mengubah Kode Lama dalam Langkah Kecil, Menghapus Kode Mati dengan Aman |
-| `agent/` | Menyerahkan Refactor ke AI Agent, Meninjau Diff Refactor dari Agent |
+| `getting-started/` | What Is Refactoring, Characterization Tests as a Safety Net |
+| `smells/` | Recognizing Code Smells, Clear Names and Useful Comments, Primitive Obsession |
+| `functions/` | Extract Function, Simplifying Nested Conditions, From Long Loops to Pipelines |
+| `structure/` | Removing Duplication Carefully, Tidying Data and Parameters, Separating Logic from I/O |
+| `legacy/` | Changing Old Code in Small Steps, Deleting Dead Code Safely |
+| `agent/` | Handing a Refactor to an AI Agent, Reviewing Refactor Diffs from an Agent |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

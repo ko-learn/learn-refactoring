@@ -1,29 +1,29 @@
 ---
-title: Mengenali Code Smell
-description: Mengenali tanda-tanda kode yang perlu dirapikan, yaitu fungsi panjang, angka ajaib, parameter berlebihan, dan duplikasi, lalu memeriksanya dengan pemindai sederhana.
+title: "Recognizing Code Smells"
+description: "Recognize signs of code that needs tidying, such as long functions, magic numbers, too many parameters, and duplication, and check for them with a simple scanner."
 sidebar:
   order: 1
 ---
 
-Code smell ialah tanda di kode yang membuatmu curiga ada masalah desain. Smell belum tentu bug. Ia lebih mirip bau asap: bisa jadi cuma masakan, bisa juga kebakaran. Mengenalinya melatih mata untuk tahu bagian mana yang pantas dirapikan.
+A code smell is a sign in the code that makes you suspect a design problem. A smell isn't necessarily a bug. It is more like the smell of smoke: it might be cooking, or it might be a fire. Learning to recognize them trains your eye to see which parts deserve tidying.
 
-![Ilustrasi untuk bab Mengenali Code Smell](../../../assets/chapter-art/smells-code-smells.svg)
+![Illustration for the chapter Recognizing Code Smells](../../../assets/chapter-art/smells-code-smells.svg)
 
-## Smell yang paling sering muncul
+## The smells that show up most
 
-Beberapa smell muncul di hampir semua proyek:
+A few smells appear in almost every project:
 
-- Fungsi panjang: butuh scroll untuk membacanya, dan biasanya mengerjakan beberapa hal sekaligus.
-- Angka ajaib: angka seperti `86400` atau `0.11` tanpa nama, sehingga maksudnya hilang.
-- Daftar parameter panjang: pemanggil harus menghafal urutan lima atau enam argumen.
-- Duplikasi: potongan yang sama disalin ke beberapa tempat, jadi satu perbaikan harus diulang.
-- Cabang bersarang dalam: `if` di dalam `if` di dalam `for`, sampai kamu lupa kondisi mana yang sedang aktif.
+- Long functions: you have to scroll to read them, and they usually do several things at once.
+- Magic numbers: numbers like `86400` or `0.11` with no name, so the meaning is lost.
+- Long parameter lists: callers must memorize the order of five or six arguments.
+- Duplication: the same chunk copied to several places, so one fix has to be repeated.
+- Deeply nested branches: an `if` inside an `if` inside a `for`, until you forget which condition is active.
 
-Daftar itu nggak perlu dihafal. Pola umumnya: kamu harus menahan terlalu banyak hal di kepala untuk memahami satu bagian.
+You don't need to memorize that list. The common pattern: you have to hold too much in your head to understand one part.
 
-## Pemindai sederhana
+## A simple scanner
 
-Smell bisa dicari lewat alat otomatis seperti ESLint, tapi cara kerjanya mudah ditiru. Skrip berikut membaca potongan kode sebagai teks lalu melaporkan angka ajaib dan fungsi dengan parameter terlalu banyak.
+Smells can be found with automated tools like ESLint, but the idea is easy to imitate. The script below reads a piece of code as text and reports magic numbers and functions with too many parameters.
 
 ```js
 const source = [
@@ -41,7 +41,7 @@ const magic = [];
 source.forEach((line, index) => {
   const numbers = line.match(/\b\d[\d.]*\b/g) ?? [];
   for (const n of numbers) {
-    if (n !== '0' && n !== '1') magic.push(`baris ${index + 1}: ${n}`);
+    if (n !== '0' && n !== '1') magic.push(`line ${index + 1}: ${n}`);
   }
 });
 console.log(magic.join('\n'));
@@ -49,28 +49,28 @@ console.log(magic.join('\n'));
 for (const line of source) {
   const match = line.match(/^function (\w+)\(([^)]*)\)/);
   if (match && match[2].split(',').length > 4) {
-    console.log(`${match[1]} punya ${match[2].split(',').length} parameter`);
+    console.log(`${match[1]} has ${match[2].split(',').length} parameters`);
   }
 }
 ```
 
 ```text
-baris 2: 1.11
-baris 3: 2500
-price punya 6 parameter
+line 2: 1.11
+line 3: 2500
+price has 6 parameters
 ```
 
-Hasilnya menunjuk tiga tempat: pajak 11 persen dan potongan 2500 yang nggak punya nama, serta fungsi `price` yang menerima enam parameter. Pemindai ini sengaja dibuat kasar. Alat sungguhan membaca struktur kode, bukan baris teks.
+The result points to three places: the 11 percent tax and the 2500 deduction that have no names, and the `price` function that takes six parameters. This scanner is deliberately crude. Real tools read the structure of the code, not lines of text.
 
-## Smell bukan perintah
+## A smell isn't an order
 
-Jangan merapikan semua smell yang kamu temukan. Rapikan yang menghambat pekerjaanmu sekarang: kode yang sedang kamu ubah, atau kode yang sering memicu bug. Kode jelek yang nggak pernah disentuh dan nggak pernah rusak boleh dibiarkan. Waktu terbaik untuk merapikan ialah tepat sebelum menambah fitur di area itu, karena kamu sedang membacanya dengan teliti.
+Don't tidy every smell you find. Tidy the ones that slow your work right now: code you are changing, or code that often triggers bugs. Ugly code that is never touched and never breaks can be left alone. The best time to tidy is right before adding a feature in that area, because you are reading it carefully anyway.
 
-Saat bekerja dengan agent, kamu juga bisa meminta daftar smell dulu tanpa perubahan apa pun, lalu memilih sendiri yang layak dikerjakan. Itu menjaga diff tetap kecil dan mudah ditinjau.
+When working with an agent, you can also ask for a list of smells first, with no changes at all, then pick which ones are worth doing yourself. That keeps the diff small and easy to review.
 
-## Ringkasan
+## Summary
 
-- Smell ialah tanda desain yang patut dicurigai, bukan bukti bug.
-- Yang sering muncul: fungsi panjang, angka ajaib, parameter berlebihan, duplikasi, dan cabang bersarang dalam.
-- Alat pemindai membantu menemukan smell, tapi keputusan merapikan tetap di tanganmu.
-- Rapikan yang menghambat pekerjaanmu sekarang, dan biarkan kode jelek yang nggak pernah disentuh.
+- A smell is a design sign worth suspecting, not proof of a bug.
+- The common ones: long functions, magic numbers, too many parameters, duplication, and deeply nested branches.
+- A scanner helps find smells, but the decision to tidy stays with you.
+- Tidy what slows your work now, and leave ugly code that is never touched.

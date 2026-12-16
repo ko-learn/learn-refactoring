@@ -1,26 +1,26 @@
 ---
-title: Nama yang Jelas dan Komentar yang Berguna
-description: Mengganti komentar penjelas dengan nama yang menjelaskan sendiri, dan menyisakan komentar hanya untuk alasan di balik kode, dengan contoh sebelum dan sesudah.
+title: "Clear Names and Useful Comments"
+description: "Replace explanatory comments with names that explain themselves, and keep comments only for the reasons behind the code, with before and after examples."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Refactoring termurah dan paling berdampak ialah mengganti nama. Nama yang baik membuat sebagian besar komentar nggak diperlukan, dan komentar yang tersisa bisa fokus pada hal yang nggak bisa dikatakan kode.
+The cheapest and most effective refactoring is renaming. Good names make most comments unnecessary, and the comments that remain can focus on what code can't say.
 
-![Ilustrasi untuk bab Nama yang Jelas dan Komentar yang Berguna](../../../assets/chapter-art/smells-naming-comments.svg)
+![Illustration for the chapter Clear Names and Useful Comments](../../../assets/chapter-art/smells-naming-comments.svg)
 
-## Nama yang menjelaskan sendiri
+## Names that explain themselves
 
-Perhatikan fungsi dengan banyak komentar ini. Komentarnya mengisi kekosongan yang seharusnya diisi nama.
+Look at this function full of comments. The comments fill a gap that names should have filled.
 
 ```js
-// hitung d dengan p dan r
+// compute d from p and r
 function calc(p, r, d) {
-  // cek apakah lebih dari batas
+  // check if past the limit
   if (d > 30) {
-    // tambah denda
+    // add the penalty
     return p + p * r * (d - 30);
   }
   return p;
@@ -33,7 +33,7 @@ console.log(calc(1000, 0.01, 35));
 1050
 ```
 
-Setelah nama dibenahi, komentar hilang karena kodenya sudah bercerita. Perilakunya sama persis.
+After the names are fixed, the comments disappear because the code tells the story. The behavior is exactly the same.
 
 ```js
 const GRACE_DAYS = 30;
@@ -51,17 +51,17 @@ console.log(totalWithLateFee(1000, 0.01, 35));
 1050
 ```
 
-Perubahannya ada tiga: nama fungsi menyebut hasilnya, nama parameter menyebut artinya, dan angka 30 punya nama. Variabel `lateDays` juga menghapus rumus `d - 30` yang tadinya harus dibaca ulang.
+There are three changes: the function name states the result, the parameter names state their meaning, and the number 30 gets a name. The `lateDays` variable also removes the `d - 30` formula that had to be re-read each time.
 
-## Komentar yang layak ditulis
+## Comments worth writing
 
-Komentar yang baik menjelaskan alasan, bukan isi. Kode sudah menunjukkan apa yang terjadi, tapi nggak bisa menunjukkan kenapa keputusan itu diambil. Contoh yang layak: "Pemasok mengirim tanggal dalam zona waktu Jakarta walau dokumennya bilang UTC". Komentar seperti itu menyelamatkan orang berikutnya dari perbaikan yang terlihat benar tapi salah.
+A good comment explains the reason, not the content. The code already shows what happens, but it can't show why a decision was made. A worthwhile example: "The supplier sends dates in Jakarta time even though the documentation says UTC". A comment like that saves the next person from a fix that looks right but is wrong.
 
-Komentar yang perlu dicurigai ialah yang mengulang kode (`// tambah satu` di atas `count++`), dan yang sudah kedaluwarsa. Komentar lama yang bohong lebih berbahaya daripada nggak ada komentar sama sekali, karena pembaca mempercayainya.
+Be suspicious of comments that repeat the code (`// add one` above `count++`), and of comments that have gone stale. An old comment that lies is more dangerous than no comment at all, because readers trust it.
 
-## Mengubah nama dengan aman
+## Renaming safely
 
-Mengganti nama terlihat remeh, tapi bisa merusak kalau nama itu dipakai di banyak tempat atau lewat string, seperti nama berkas, kunci JSON, atau nama kolom database. Gunakan fitur rename editor, bukan cari dan ganti teks. Setelahnya, cari nama lama sebagai teks untuk memastikan nggak ada yang tertinggal.
+Renaming looks trivial, but it can break things if the name is used in many places or through strings, like file names, JSON keys, or database column names. Use your editor's rename feature, not find and replace on text. Afterward, search for the old name as text to make sure nothing was left behind.
 
 ```bash
 mkdir -p proj && cd proj
@@ -77,15 +77,15 @@ cat main.js
 import { totalWithLateFee } from './price.js'; console.log(totalWithLateFee(5));
 ```
 
-Angka nol berarti nama lama sudah hilang dari semua berkas.
+A count of zero means the old name is gone from every file.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Agent senang menambah komentar yang menjelaskan kode, dan sering mengganti nama berlebihan sekaligus di banyak berkas. Minta ia mengganti nama saja tanpa menyentuh logika, lalu cek diff: yang boleh berubah hanya nama, bukan operator atau angka.
+<Aside type="tip" title="If an AI agent does the work">
+Agents like to add comments that explain the code, and often rename too much at once across many files. Ask it to rename only, without touching logic, then check the diff: only names may change, not operators or numbers.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Ganti komentar yang menjelaskan isi kode dengan nama fungsi, parameter, dan konstanta yang jelas.
-- Simpan komentar untuk alasan di balik keputusan, yang nggak bisa dibaca dari kode.
-- Komentar usang lebih berbahaya daripada nggak ada komentar sama sekali.
-- Mengganti nama perlu alat rename yang paham struktur, lalu cari nama lama untuk memastikan nggak tersisa.
+- Replace comments that explain what the code does with clear names for functions, parameters, and constants.
+- Save comments for the reasons behind decisions, which can't be read from the code.
+- A stale comment is more dangerous than no comment at all.
+- Renaming needs a rename tool that understands structure, then a search for the old name to make sure none is left.

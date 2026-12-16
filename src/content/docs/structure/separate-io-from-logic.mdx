@@ -1,19 +1,19 @@
 ---
-title: Memisahkan Logika dari I/O
-description: Menarik perhitungan murni keluar dari fungsi yang membaca berkas, memanggil jaringan, atau mencetak, sehingga logikanya mudah dites tanpa menyiapkan lingkungan.
+title: "Separating Logic from I/O"
+description: "Pull pure calculation out of functions that read files, call the network, or print, so the logic is easy to test without setting up an environment."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Fungsi yang membaca berkas, menghitung sesuatu, lalu mencetak hasilnya menyatukan tiga tanggung jawab. Itu membuatnya sulit dites: untuk memeriksa perhitungannya, kamu harus menyiapkan berkas dan menangkap keluaran.
+A function that reads a file, computes something, then prints the result mixes three responsibilities. That makes it hard to test: to check the calculation, you have to set up a file and capture the output.
 
-![Ilustrasi untuk bab Memisahkan Logika dari I/O](../../../assets/chapter-art/structure-separate-io-from-logic.svg)
+![Illustration for the chapter Separating Logic from I/O](../../../assets/chapter-art/structure-separate-io-from-logic.svg)
 
-## Sebelum: semuanya bercampur
+## Before: everything mixed together
 
-Fungsi ini membaca daftar harga dari teks, menghitung total dengan pajak, lalu mencetak. Untuk contoh, "berkasnya" kita simulasikan dengan string.
+This function reads a price list from text, computes the total with tax, then prints it. For the example, the "file" is simulated with a string.
 
 ```js
 function printInvoice(fileContent) {
@@ -24,23 +24,23 @@ function printInvoice(fileContent) {
     total += Number(price);
   }
   const tax = total * 0.11;
-  console.log(`Total: ${total}, Pajak: ${tax}, Bayar: ${total + tax}`);
+  console.log(`Total: ${total}, Tax: ${tax}, Due: ${total + tax}`);
 }
 
-printInvoice('kopi,20000\nroti,15000');
+printInvoice('coffee,20000\nroti,15000');
 ```
 
 ```text
-Total: 35000, Pajak: 3850, Bayar: 38850
+Total: 35000, Tax: 3850, Due: 38850
 ```
 
-Kalau kamu mau memastikan pajaknya benar, kamu terpaksa mengirim string dan membaca keluaran konsol. Kalau aturan pajaknya berubah, kamu harus membedah fungsi yang juga mengurus parsing dan pencetakan.
+If you want to confirm the tax is right, you have to pass in a string and read the console output. If the tax rule changes, you have to dissect a function that also handles parsing and printing.
 
-## Sesudah: inti murni, tepi tipis
+## After: a pure core, a thin edge
 
-Pisahkan tiga hal: parsing, perhitungan, dan pencetakan. Inti perhitungan menjadi fungsi murni: input sama, output sama, tanpa efek samping.
+Separate three things: parsing, calculation, and printing. The calculation core becomes a pure function: same input, same output, no side effects.
 
-![Inti murni dengan tepi tipis](../../../assets/diagrams/pure-core.svg)
+![A pure core with a thin edge](../../../assets/diagrams/pure-core.svg)
 
 ```js
 function parseItems(text) {
@@ -57,45 +57,45 @@ function calculate(items, taxRate) {
 }
 
 function format({ subtotal, tax, total }) {
-  return `Total: ${subtotal}, Pajak: ${tax}, Bayar: ${total}`;
+  return `Total: ${subtotal}, Tax: ${tax}, Due: ${total}`;
 }
 
-// tepi tipis: satu-satunya bagian yang mencetak
+// thin edge: the only part that prints
 function printInvoice(fileContent) {
   console.log(format(calculate(parseItems(fileContent), 0.11)));
 }
 
-printInvoice('kopi,20000\nroti,15000');
+printInvoice('coffee,20000\nroti,15000');
 
 console.log(calculate([{ name: 'x', price: 100 }], 0.1));
 ```
 
 ```text
-Total: 35000, Pajak: 3850, Bayar: 38850
+Total: 35000, Tax: 3850, Due: 38850
 { subtotal: 100, tax: 10, total: 110 }
 ```
 
-Baris terakhir menunjukkan keuntungannya: `calculate` dites langsung dengan satu objek, tanpa berkas dan tanpa menangkap keluaran. Perilaku keseluruhan tetap sama, tapi sekarang tiap bagian bisa dites dan diubah sendiri.
+The last line shows the benefit: `calculate` is tested directly with one object, with no file and no output capture. The overall behavior is still the same, but now each part can be tested and changed on its own.
 
-## Pola umum
+## The common pattern
 
-Pola ini sering disebut inti fungsional dengan cangkang imperatif. Bagian dalam berisi logika bisnis yang murni, bagian luar tipis yang berurusan dengan dunia: berkas, jaringan, waktu, konsol. Makin tipis cangkangnya, makin sedikit yang perlu ditiru (mock) saat tes.
+This pattern is often called a functional core with an imperative shell. The inside holds pure business logic, and the thin outside deals with the world: files, network, time, console. The thinner the shell, the less you have to mock in tests.
 
-## Langkah refactoring yang aman
+## Safe refactoring steps
 
-Lakukan satu ekstraksi per langkah dan jalankan tes karakterisasi di antaranya. Mulai dari bagian yang paling murni, yaitu perhitungan, lalu parsing, dan terakhir biarkan sisanya jadi cangkang. Jangan memindahkan semuanya sekaligus.
+Do one extraction per step and run the characterization tests in between. Start with the purest part, the calculation, then the parsing, and finally leave the rest as the shell. Don't move everything at once.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cek hasil refactoring agent: fungsi inti nggak boleh memanggil `console.log`, `fetch`, `fs`, atau `Date.now()` di dalamnya. Kalau masih ada, minta agent menjadikannya parameter atau memindahkannya ke cangkang.
+<Aside type="tip" title="If an AI agent does the work">
+Check the agent's refactoring result: the core function must not call `console.log`, `fetch`, `fs`, or `Date.now()` inside. If any are still there, ask the agent to turn them into parameters or move them to the shell.
 </Aside>
 
-## Contoh tes setelah dipisah
+## A test after the split
 
-Setelah dipisah, tes untuk perhitungan pajak cukup satu baris: beri daftar item dan tarif, lalu periksa angkanya. Nggak ada berkas, nggak ada konsol yang ditangkap, dan nggak ada pengaturan awal. Tes untuk cangkang tipis bisa lebih sedikit, misalnya satu tes yang memastikan seluruh alur menghasilkan teks yang diharapkan. Kalau suatu hari tes cangkang itu sulit ditulis, itu tanda ada logika yang masih tersangkut di sana dan layak ditarik ke inti.
+After the split, a test for the tax calculation is one line: give it a list of items and a rate, then check the number. No file, no captured console, and no setup. Tests for the thin shell can be fewer, for example one test that confirms the whole flow produces the expected text. If one day that shell test is hard to write, it is a sign that some logic is still stuck in there and deserves to be pulled into the core.
 
-## Ringkasan
+## Summary
 
-- Fungsi yang membaca, menghitung, dan mencetak sekaligus sulit dites.
-- Pisahkan parsing, perhitungan murni, dan pemformatan dari efek samping.
-- Inti murni dites langsung dengan data kecil tanpa menyiapkan lingkungan.
-- Refactor bertahap, mulai dari bagian paling murni, dengan tes di tiap langkah.
+- A function that reads, computes, and prints all at once is hard to test.
+- Separate parsing, pure calculation, and formatting from side effects.
+- The pure core is tested directly with small data and no environment setup.
+- Refactor gradually, starting with the purest part, with tests at each step.

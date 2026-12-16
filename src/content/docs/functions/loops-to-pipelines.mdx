@@ -1,19 +1,19 @@
 ---
-title: Dari Loop Panjang ke Pipeline
-description: Mengubah loop yang mengerjakan banyak hal sekaligus menjadi rangkaian langkah map, filter, dan reduce yang masing-masing punya satu tugas, dengan tes yang menjaga hasilnya tetap sama.
+title: "From Long Loops to Pipelines"
+description: "Turn a loop that does many things at once into a chain of map, filter, and reduce steps that each have one job, with tests that keep the result the same."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Loop `for` yang menyaring, mengubah, dan menjumlahkan sekaligus sering sulit dibaca, karena kamu harus menyimulasikan semua langkahnya di kepala. Memecahnya menjadi pipeline membuat tiap langkah punya satu nama dan satu tugas.
+A `for` loop that filters, transforms, and sums all at once is often hard to read, because you have to simulate every step in your head. Breaking it into a pipeline gives each step one name and one job.
 
-![Ilustrasi untuk bab Dari Loop Panjang ke Pipeline](../../../assets/chapter-art/functions-loops-to-pipelines.svg)
+![Illustration for the chapter From Long Loops to Pipelines](../../../assets/chapter-art/functions-loops-to-pipelines.svg)
 
-## Sebelum: semuanya di satu loop
+## Before: everything in one loop
 
-Fungsi di bawah menghitung total pendapatan dari pesanan yang sudah lunas, setelah dikurangi diskon, dan hanya untuk pelanggan tertentu.
+The function below computes total revenue from orders that have been paid, after subtracting the discount, and only for a certain customer.
 
 ```js
 function revenueFor(orders, customer) {
@@ -43,11 +43,11 @@ console.log(revenueFor(orders, 'Sari'));
 130
 ```
 
-Hasilnya 130. Fungsinya benar, tapi tiga hal bercampur di dalam satu blok: pemilihan pelanggan, pemilihan status, dan perhitungan bersih. Kalau aturannya berubah, kamu harus membedah seluruh loop.
+The result is 130. The function is correct, but three things are mixed inside one block: choosing the customer, choosing the status, and the net calculation. If a rule changes, you have to dissect the whole loop.
 
-## Sesudah: satu langkah satu tugas
+## After: one step, one job
 
-Pecah menjadi `filter` untuk memilih, `map` untuk mengubah, dan `reduce` untuk menjumlahkan. Hasil yang sama, tapi tiap baris menyatakan maksudnya.
+Split it into `filter` to select, `map` to transform, and `reduce` to sum. Same result, but every line states its purpose.
 
 ```js
 const isPaid = (o) => o.status === 'paid';
@@ -75,23 +75,23 @@ console.log(revenueFor(orders, 'Sari'));
 130
 ```
 
-Hasilnya tetap 130. Bacalah dari atas: pesanan pelanggan itu, yang lunas, jumlah bersihnya, dijumlahkan. Nama `isPaid` dan `netAmount` juga bisa dipakai ulang dan dites sendiri.
+The result is still 130. Read it from the top: that customer's orders, the paid ones, their net amount, summed. The names `isPaid` and `netAmount` can also be reused and tested on their own.
 
-## Jaga dengan tes dulu
+## Guard it with tests first
 
-Seperti refactoring lain, jangan ubah sebelum ada tes yang mengunci perilaku lama. Satu tes dengan data di atas sudah cukup untuk memastikan hasilnya sama sebelum dan sesudah. Tambahkan juga kasus daftar kosong dan pelanggan yang nggak punya pesanan, karena pipeline dan loop bisa berbeda di tepi.
+As with any refactoring, don't change anything before a test locks in the old behavior. One test with the data above is enough to confirm the result is the same before and after. Add the empty list and a customer with no orders too, because pipelines and loops can differ at the edges.
 
-## Kapan pipeline bukan pilihan terbaik
+## When a pipeline isn't the best choice
 
-Pipeline membuat array perantara di tiap langkah. Untuk data yang sangat besar atau kode yang sangat panas, satu loop bisa lebih hemat. Ukur dulu sebelum menganggapnya masalah. Loop juga tetap lebih jelas kalau ada `break` awal atau logika yang bergantung pada urutan elemen. Tujuannya keterbacaan, bukan gaya.
+A pipeline creates an intermediate array at every step. For very large data or very hot code, a single loop can be cheaper. Measure before assuming it is a problem. A loop is also still clearer when there is an early `break` or logic that depends on element order. The goal is readability, not style.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent mengubah loop menjadi pipeline, jalankan tes sebelum dan sesudah, dan periksa kasus kosong. Waspadai `reduce` tanpa nilai awal, yang melempar error pada array kosong.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent turns a loop into a pipeline, run the tests before and after, and check the empty case. Watch for a `reduce` without an initial value, which throws on an empty array.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Loop yang menyaring, mengubah, dan menjumlahkan sekaligus bisa dipecah menjadi langkah bernama.
-- `filter`, `map`, dan `reduce` masing-masing memegang satu tugas yang mudah dibaca dan dites.
-- Kunci perilaku lama dengan tes sebelum mengubah, termasuk kasus kosong.
-- Pipeline bukan selalu lebih baik, jadi ukur dulu untuk kode yang panas.
+- A loop that filters, transforms, and sums at once can be split into named steps.
+- `filter`, `map`, and `reduce` each hold one job that is easy to read and test.
+- Lock the old behavior with tests before changing anything, including the empty case.
+- A pipeline isn't always better, so measure first for hot code.

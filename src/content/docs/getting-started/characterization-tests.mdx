@@ -1,19 +1,19 @@
 ---
-title: Tes Karakterisasi sebagai Jaring Pengaman
-description: Mengunci perilaku kode lama yang belum punya tes dengan mencatat keluarannya dulu, lalu memakai catatan itu untuk mengecek bahwa refactor nggak mengubah apa pun.
+title: "Characterization Tests as a Safety Net"
+description: "Lock in the behavior of old code that has no tests by recording its output first, then use that record to check that a refactor didn't change anything."
 sidebar:
   order: 2
 ---
 
-Refactoring yang aman butuh cara untuk tahu bahwa perilakunya nggak berubah. Kalau kode lamanya belum punya tes, kamu nggak perlu menebak spesifikasinya. Cukup catat apa yang dilakukannya sekarang.
+Safe refactoring needs a way to know that behavior didn't change. If the old code has no tests yet, you don't need to guess its specification. Just record what it does right now.
 
-![Ilustrasi untuk bab Tes Karakterisasi sebagai Jaring Pengaman](../../../assets/chapter-art/getting-started-characterization-tests.svg)
+![Illustration for the chapter Characterization Tests as a Safety Net](../../../assets/chapter-art/getting-started-characterization-tests.svg)
 
-## Mencatat apa adanya
+## Recording what is there
 
-Tes karakterisasi nggak menjawab "apa yang seharusnya terjadi", tapi "apa yang terjadi sekarang". Kamu menjalankan kodenya dengan beberapa input, melihat keluarannya, lalu menuliskan keluaran itu sebagai pernyataan tes. Kalau ada hasil yang aneh, catat juga, karena pengguna mungkin sudah bergantung padanya.
+A characterization test doesn't answer "what should happen", but "what happens now". You run the code with a few inputs, look at the output, then write that output down as test assertions. If a result looks odd, record it too, because users may already depend on it.
 
-Fungsi ongkos kirim berikut berisi aturan yang nggak ada dokumentasinya.
+The shipping cost function below has rules that nobody documented.
 
 ```js
 function shipping(weight, zone) {
@@ -47,11 +47,11 @@ B 5 27
 B 8 36
 ```
 
-Perhatikan satu keanehan: zona B dengan berat 0 dikenai 10, tapi berat 1 dikenai 15, bukan nilai yang mulus. Mungkin ada aturan bisnis di baliknya, mungkin juga bug lama. Untuk refactoring, kamu cukup menguncinya apa adanya.
+Notice one oddity: zone B with weight 0 is charged 10, but weight 1 is charged 15, not a smooth value. There may be a business rule behind it, or it may be an old bug. For refactoring, you just lock it in as it is.
 
-## Mengunci lewat snapshot
+## Locking in through snapshots
 
-Menulis puluhan pernyataan satu per satu melelahkan. Cara lebih cepat: hasilkan keluaran untuk sekumpulan input, ubah jadi satu teks, dan simpan sebagai pembanding. Setelah refactor, hasilkan lagi dan bandingkan. Teknik ini disebut snapshot atau golden master.
+Writing dozens of assertions one by one is tiring. A faster way: generate the output for a set of inputs, turn it into one piece of text, and save it as the comparison. After the refactor, generate it again and compare. This technique is called a snapshot, or golden master.
 
 ```js
 import assert from 'node:assert/strict';
@@ -83,26 +83,26 @@ function snapshot(fn) {
 }
 
 assert.equal(snapshot(shippingNew), snapshot(shippingOld));
-console.log('snapshot sama untuk 63 kombinasi');
+console.log('snapshot matches for 63 combinations');
 ```
 
 ```text
-snapshot sama untuk 63 kombinasi
+snapshot matches for 63 combinations
 ```
 
-`assert.equal` akan melempar error dan menghentikan program kalau satu saja kombinasi berbeda. Cakupan snapshot ini cuma sebaik input yang kamu pilih, jadi sertakan nol, batas antar-cabang, dan angka besar.
+`assert.equal` will throw an error and stop the program if even one combination differs. This snapshot is only as good as the inputs you choose, so include zero, the boundaries between branches, and large numbers.
 
-## Kapan tes ini dibuang
+## When to throw these tests away
 
-Tes karakterisasi ialah perancah. Begitu kamu paham aturan sebenarnya, ganti dengan tes yang menjelaskan maksud, misalnya "paket sampai 1 kg di zona A kena 5". Jangan biarkan snapshot raksasa jadi satu-satunya tes selamanya, karena saat gagal, ia nggak memberi tahu aturan mana yang rusak.
+A characterization test is scaffolding. Once you understand the real rules, replace it with tests that explain intent, like "a parcel up to 1 kg in zone A costs 5". Don't leave a giant snapshot as the only test forever, because when it fails, it doesn't tell you which rule broke.
 
-## Hati-hati dengan hasil yang acak
+## Beware of random results
 
-Snapshot hanya berguna kalau kodenya deterministik. Kalau fungsi memakai waktu sekarang, angka acak, atau urutan hasil yang nggak dijamin, dua kali jalan memberi hasil berbeda dan snapshot selalu gagal. Suntikkan nilai-nilai itu sebagai parameter selama tes, misalnya jam yang bisa kamu atur, supaya keluarannya tetap.
+A snapshot is only useful if the code is deterministic. If a function uses the current time, random numbers, or an order of results that isn't guaranteed, two runs give different results and the snapshot always fails. Inject those values as parameters during tests, for example a clock you can set, so the output stays fixed.
 
-## Ringkasan
+## Summary
 
-- Tes karakterisasi mencatat perilaku kode saat ini, bukan perilaku yang seharusnya.
-- Catat keanehan apa adanya. Memperbaikinya ialah pekerjaan terpisah setelah refactor.
-- Snapshot membandingkan keluaran lama dan baru pada banyak input sekaligus.
-- Pilih input yang menyentuh semua cabang, dan ganti snapshot dengan tes yang menjelaskan maksud begitu aturannya jelas.
+- A characterization test records what the code does today, not what it should do.
+- Record oddities as they are. Fixing them is a separate job after the refactor.
+- A snapshot compares old and new output on many inputs at once.
+- Choose inputs that touch every branch, and replace the snapshot with tests that explain intent once the rules are clear.

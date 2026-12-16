@@ -1,29 +1,29 @@
 ---
-title: Meninjau Diff Refactor dari Agent
-description: Membaca diff refactor dengan mata curiga, mengenali tanda-tanda perilaku yang berubah diam-diam seperti kondisi yang bergeser, angka yang berubah, dan error handling yang hilang, dengan pemindai diff sederhana.
+title: "Reviewing Refactor Diffs from an Agent"
+description: "Read a refactor diff with a suspicious eye and spot signs of behavior that changed silently, like a shifted condition, a changed number, or lost error handling, with a simple diff scanner."
 sidebar:
   order: 2
 ---
 
-Diff refactor yang baik terasa membosankan: banyak baris pindah, nama berganti, tapi logikanya sama. Kalau ada bagian yang menarik perhatian, di situlah perilaku mungkin berubah. Tugas peninjau ialah mencari bagian yang menarik itu.
+A good refactor diff feels boring: lots of lines move, names change, but the logic is the same. If some part catches your eye, that is where behavior may have changed. The reviewer's job is to find the parts that catch the eye.
 
-![Ilustrasi untuk bab Meninjau Diff Refactor dari Agent](../../../assets/chapter-art/agent-reviewing-refactor-diffs.svg)
+![Illustration for the chapter Reviewing Refactor Diffs from an Agent](../../../assets/chapter-art/agent-reviewing-refactor-diffs.svg)
 
-## Tanda yang perlu dicurigai
+## Signs to be suspicious of
 
-Beberapa perubahan hampir selalu berarti perilaku bergeser, bukan sekadar merapikan:
+A few changes almost always mean behavior shifted, not just tidying:
 
-- Operator pembanding yang berganti, misalnya dari lebih besar menjadi lebih besar sama dengan.
-- Angka atau string literal yang berubah nilainya.
-- Blok `try/catch` atau pemeriksaan `if (!x) throw` yang hilang.
-- Berkas tes yang ikut diubah.
-- Urutan operasi yang bergeser, terutama di sekitar efek samping seperti menulis ke database.
+- A comparison operator that changed, for example from greater than to greater than or equal.
+- A number or string literal whose value changed.
+- A `try/catch` block or an `if (!x) throw` check that disappeared.
+- A test file that was changed too.
+- An order of operations that moved, especially around side effects like writing to a database.
 
-Agent kadang melakukan ini dengan niat baik, misalnya menganggap error handling "berlebihan" atau menyederhanakan kondisi yang kelihatannya mubazir. Hasilnya tetap bug.
+Agents sometimes do this with good intentions, for example by deciding that error handling is "excessive" or by simplifying a condition that looks redundant. The result is still a bug.
 
-## Pemindai diff sederhana
+## A simple diff scanner
 
-Skrip berikut membaca diff dan melaporkan tanda-tanda tadi. Diffnya ditulis langsung sebagai teks supaya contoh bisa dijalankan di mana saja.
+The script below reads a diff and reports those signs. The diff is written directly as text so the example can run anywhere.
 
 ```js
 const diff = [
@@ -42,41 +42,41 @@ const diff = [
 const findings = [];
 for (let i = 0; i < diff.length; i++) {
   const line = diff[i];
-  if (line.startsWith('+++ b/test/')) findings.push('berkas tes ikut berubah');
-  if (line.startsWith('-') && /throw|catch/.test(line)) findings.push(`error handling dihapus: ${line.slice(1).trim()}`);
+  if (line.startsWith('+++ b/test/')) findings.push('test file changed too');
+  if (line.startsWith('-') && /throw|catch/.test(line)) findings.push(`error handling removed: ${line.slice(1).trim()}`);
   const next = diff[i + 1] ?? '';
   const before = line.match(/[<>]=?/);
   const after = next.match(/[<>]=?/);
   if (line.startsWith('-') && next.startsWith('+') && before && after && before[0] !== after[0]) {
-    findings.push(`operator berubah: ${before[0]} menjadi ${after[0]}`);
+    findings.push(`operator changed: ${before[0]} to ${after[0]}`);
   }
   if (line.startsWith('-') && next.startsWith('+')) {
     const a = line.match(/\d+\.?\d*/g);
     const b = next.match(/\d+\.?\d*/g);
-    if (a && b && a.join() !== b.join()) findings.push(`angka berubah: ${a.join()} menjadi ${b.join()}`);
+    if (a && b && a.join() !== b.join()) findings.push(`number changed: ${a.join()} to ${b.join()}`);
   }
 }
 console.log(findings.join('\n'));
 ```
 
 ```text
-operator berubah: > menjadi >=
-angka berubah: 0.01 menjadi 0.02
-error handling dihapus: if (!user) throw new Error("user required");
-berkas tes ikut berubah
+operator changed: > to >=
+number changed: 0.01 to 0.02
+error handling removed: if (!user) throw new Error("user required");
+test file changed too
 ```
 
-Pemindai ini kasar. Ia menangkap empat tanda dari sepuluh baris diff, tapi akan melewatkan perubahan yang bentuknya lain, misalnya kondisi yang dibalik atau urutan pemanggilan yang bergeser. Alat sederhana bisa memberi tahu di mana harus melihat. Keputusan akhir tetap di tanganmu, dan kamu perlu membaca barisnya sendiri.
+This scanner is crude. It catches four signs in a ten-line diff, but it will miss changes of a different shape, such as a flipped condition or a call order that moved. A simple tool can tell you where to look. The final decision is still yours, and you need to read the lines yourself.
 
-## Mengecek lewat perilaku
+## Checking through behavior
 
-Selain membaca diff, jalankan sesuatu yang membandingkan perilaku lama dan baru. Snapshot dari bab tes karakterisasi cocok untuk ini. Ambil keluaran versi lama sebelum diubah, jalankan hasil agent di atas input yang sama, dan lihat apakah ada selisih. Satu selisih saja cukup untuk menolak diff itu.
+Besides reading the diff, run something that compares old and new behavior. The snapshot from the characterization tests chapter fits here. Capture the output of the old version before changing anything, run the agent's result on the same input, and see whether there is any difference. A single difference is enough to reject the diff.
 
-Perhatikan juga seberapa besar diff-nya. Refactoring murni biasanya menambah dan menghapus jumlah baris yang hampir sama. Diff yang tiba-tiba lebih banyak menambah daripada menghapus menandakan ada logika baru yang menyelinap masuk.
+Look at how big the diff is, too. A pure refactoring usually adds and removes about the same number of lines. A diff that suddenly adds more than it removes means new logic is sneaking in.
 
-## Ringkasan
+## Summary
 
-- Diff refactor yang sehat terasa membosankan. Bagian yang menarik perhatian layak diperiksa.
-- Curigai operator yang berubah, angka yang berubah, error handling yang hilang, dan tes yang ikut berubah.
-- Pemindai sederhana membantu menunjukkan tempat melihat, tapi nggak menggantikan membaca barisnya sendiri.
-- Bandingkan perilaku lama dan baru dengan snapshot, dan tolak diff kalau ada satu selisih.
+- A healthy refactor diff feels boring. Parts that catch your eye deserve a check.
+- Be suspicious of changed operators, changed numbers, lost error handling, and tests that changed too.
+- A simple scanner helps show where to look, but it doesn't replace reading the lines yourself.
+- Compare old and new behavior with a snapshot, and reject the diff if there is even one difference.

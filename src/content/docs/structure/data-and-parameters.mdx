@@ -1,19 +1,19 @@
 ---
-title: Merapikan Data dan Parameter
-description: Menyederhanakan daftar parameter panjang dengan objek opsi, mengelompokkan data yang selalu bepergian bersama, dan memberi nilai bawaan agar pemanggilan lebih jelas.
+title: "Tidying Data and Parameters"
+description: "Simplify long parameter lists with an options object, group data that always travels together, and add default values so calls are clearer."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Parameter dan struktur data menentukan seberapa mudah sebuah fungsi dipakai. Kalau pemanggil harus menghafal urutan argumen, kesalahan tinggal menunggu waktu.
+Parameters and data structures decide how easy a function is to use. If callers have to memorize the order of arguments, mistakes are only a matter of time.
 
-![Ilustrasi untuk bab Merapikan Data dan Parameter](../../../assets/chapter-art/structure-data-and-parameters.svg)
+![Illustration for the chapter Tidying Data and Parameters](../../../assets/chapter-art/structure-data-and-parameters.svg)
 
-## Daftar parameter panjang
+## Long parameter lists
 
-Perhatikan pemanggilan ini. Tanpa membuka definisi fungsi, kamu nggak bisa tahu arti `true`, `false`, dan `'id'`.
+Look at this call. Without opening the function definition, you can't tell what `true`, `false`, and `'id'` mean.
 
 ```js
 function createUser(name, email, isAdmin, isActive, locale) {
@@ -33,7 +33,7 @@ console.log(createUser('Ani', 'ani@example.com', false, true, 'id'));
 }
 ```
 
-Kalau seseorang menukar dua boolean, kode tetap jalan dan hasilnya salah, tanpa error. Ubah menjadi objek yang punya nama, dan beri nilai bawaan untuk yang jarang berubah.
+If someone swaps the two booleans, the code still runs and the result is wrong, with no error. Change it into an object with names, and give defaults to the values that rarely change.
 
 ```js
 function createUser({ name, email, isAdmin = false, isActive = true, locale = 'id' }) {
@@ -55,11 +55,11 @@ console.log(createUser({ name: 'Budi', email: 'budi@example.com', isAdmin: true 
 true
 ```
 
-Pemanggilan sekarang bisa dibaca, urutan nggak penting, dan menambah opsi baru nggak merusak pemanggil yang lama. Satu kehati-hatian: kalau memakai pola ini, jangan lupa memeriksa bahwa pemanggil lama sudah dipindah semuanya.
+The call is now readable, the order doesn't matter, and adding a new option doesn't break old callers. One caution: when you use this pattern, remember to check that every old caller has been moved over.
 
-## Data yang selalu bepergian bersama
+## Data that always travels together
 
-Kalau tiga nilai hampir selalu dikirim berpasangan, misalnya `latitude`, `longitude`, dan `accuracy`, kelompokkan jadi satu objek. Fungsi yang menerima satu `location` lebih ringkas, dan kamu punya tempat untuk menaruh logika terkait, seperti menghitung jarak.
+If three values are almost always sent as a group, for example `latitude`, `longitude`, and `accuracy`, bundle them into one object. A function that takes a single `location` is shorter, and you gain a place to put related logic, like computing distance.
 
 ```js
 const jakarta = { lat: -6.2, lng: 106.8 };
@@ -76,21 +76,21 @@ console.log(roughDistance(jakarta, bandung).toFixed(2));
 1.06
 ```
 
-## Jangan mengubah argumen
+## Don't mutate arguments
 
-Fungsi yang diam-diam mengubah objek yang diterimanya menciptakan bug yang jauh dari penyebabnya. Kembalikan objek baru. Penyebaran objek `{ ...user, active: false }` membuat salinan, dan aslinya tetap utuh.
+A function that quietly changes the object it receives creates bugs far from their cause. Return a new object. The object spread `{ ...user, active: false }` makes a copy, and the original stays intact.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent mengubah tanda tangan fungsi, minta ia mencari semua pemanggil dengan `grep -rn "createUser("`, memperbarui setiap satunya, dan menunjukkan hasil pencarian itu. Pemanggil yang terlewat sering baru ketahuan di production.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent changes a function signature, ask it to find every caller with `grep -rn "createUser("`, update each one, and show the search result. A caller that gets missed is often only discovered in production.
 </Aside>
 
-## Seberapa panjang daftar yang wajar
+## How long a list is reasonable
 
-Tiga parameter biasanya masih aman, apalagi kalau tipenya berbeda dan urutannya natural, seperti `add(a, b)`. Mulai dari empat, pertimbangkan objek. Kalau fungsi menerima banyak parameter yang sebagian besar opsional, itu tanda lain: mungkin fungsinya mengerjakan terlalu banyak hal dan perlu dipecah, bukan sekadar dibungkus objek. Memindahkan masalah dari daftar parameter ke objek besar nggak menyelesaikan akarnya.
+Three parameters are usually fine, especially if their types differ and the order is natural, like `add(a, b)`. From four on, consider an object. If a function takes many parameters and most are optional, that is another sign: the function may be doing too much and need splitting, not just wrapping in an object. Moving the problem from a parameter list to a big object doesn't fix the root.
 
-## Ringkasan
+## Summary
 
-- Daftar parameter panjang, terutama dengan boolean, mengundang urutan yang tertukar tanpa error.
-- Objek opsi dengan nilai bawaan membuat pemanggilan terbaca dan mudah dikembangkan.
-- Data yang selalu bepergian bersama layak dikelompokkan jadi satu objek.
-- Hindari mengubah argumen. Kembalikan salinan baru supaya efeknya mudah dilacak.
+- Long parameter lists, especially with booleans, invite swapped arguments with no error.
+- An options object with defaults makes calls readable and easy to extend.
+- Data that always travels together deserves to be grouped into one object.
+- Avoid mutating arguments. Return a new copy so the effects are easy to trace.

@@ -1,50 +1,50 @@
 ---
-title: Menyerahkan Refactor ke AI Agent
-description: Menulis tugas refactor yang bisa dikerjakan agent dengan aman, yaitu cakupan yang sempit, tes yang dikunci dulu, batas berkas yang boleh diubah, dan pemeriksaan diff setelahnya.
+title: "Handing a Refactor to an AI Agent"
+description: "Write a refactoring task an agent can do safely: a narrow scope, tests locked in first, a limit on which files may change, and a diff check afterward."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Agent pandai melakukan perubahan mekanis di banyak berkas, dan itu persis kebutuhan refactoring. Tapi ia juga cenderung merapikan lebih dari yang diminta. Tugas yang ditulis dengan baik menjaga agent di jalurnya.
+Agents are good at mechanical changes across many files, and that is exactly what refactoring needs. But they also tend to tidy more than you asked. A well-written task keeps the agent on its path.
 
-![Ilustrasi untuk bab Menyerahkan Refactor ke AI Agent](../../../assets/chapter-art/agent-refactor-with-agent.svg)
+![Illustration for the chapter Handing a Refactor to an AI Agent](../../../assets/chapter-art/agent-refactor-with-agent.svg)
 
-## Tulis tugas yang sempit
+## Write a narrow task
 
-Tugas yang samar seperti "rapikan modul pembayaran" memberi agent kebebasan untuk mengubah apa saja. Tugas yang baik menyebut satu refactoring, lokasinya, dan batasnya.
+A vague task like "clean up the payment module" gives the agent freedom to change anything. A good task names one refactoring, where it happens, and its limits.
 
 ```text title="Contoh tugas refactor"
-Ekstrak perhitungan pajak dari receipt() di src/receipt.js menjadi fungsi taxOn().
-Aturan:
-- Perilaku nggak boleh berubah. Semua tes yang ada harus lolos tanpa dimodifikasi.
-- Hanya ubah src/receipt.js. Jangan menyentuh berkas lain, termasuk tes.
-- Jangan mengganti nama atau mengubah tanda tangan fungsi yang sudah diekspor.
-- Jalankan npm test dan tampilkan hasilnya sebelum selesai.
+Extract the tax calculation from receipt() in src/receipt.js into a function called taxOn().
+Rules:
+- Behavior must not change. All existing tests must pass without being modified.
+- Only change src/receipt.js. Do not touch other files, including tests.
+- Do not rename or change the signature of exported functions.
+- Run npm test and show the result before you finish.
 ```
 
-Empat batas itu membuat hasilnya gampang diperiksa: satu berkas berubah, tes nggak disentuh, dan bukti tes ada di laporan.
+Those four limits make the result easy to check: one file changed, the tests untouched, and proof from the tests in the report.
 
-## Kunci perilaku dulu
+## Lock the behavior first
 
-Kalau belum ada tes, minta agent menulis tes karakterisasi dalam tugas terpisah, dan tinjau tes itu sebelum refactoring dimulai. Tes yang ditulis agent saat merapikan kode yang sama berisiko menyesuaikan diri dengan perilaku baru, sehingga selalu hijau tapi nggak menjaga apa pun. Urutannya: tes dulu, tinjau, baru refactor.
+If there are no tests yet, ask the agent to write characterization tests in a separate task, and review them before the refactoring starts. Tests the agent writes while tidying the same code risk adapting to the new behavior, so they stay green but protect nothing. The order: tests first, review, then refactor.
 
-## Periksa batas lewat diff
+## Check the limits through the diff
 
-Setelah agent selesai, jangan hanya percaya laporannya. Periksa berkas apa saja yang berubah dan bandingkan dengan batas yang kamu tetapkan. Skrip ini membuat riwayat kecil lalu mengecek diff-nya.
+When the agent is done, don't just trust its report. Look at which files changed and compare them with the limits you set. This script creates a small history and then checks its diff.
 
 ```bash
 mkdir -p agent && cd agent
 git init -q -b main
-git config user.email "kamu@example.com"
-git config user.name "Kamu"
+git config user.email "you@example.com"
+git config user.name "You"
 mkdir src test
 echo "export const tax = (x) => x * 0.11;" > src/receipt.js
-echo "// tes receipt" > test/receipt.test.js
+echo "// receipt test" > test/receipt.test.js
 git add . && git commit -q -m "baseline"
 echo "export const taxOn = (x) => x * 0.11;" > src/receipt.js
-echo "// tes receipt, diubah" > test/receipt.test.js
+echo "// receipt test, changed" > test/receipt.test.js
 git diff --name-only | sort
 git diff --name-only | grep -c '^test/'
 ```
@@ -55,19 +55,19 @@ test/receipt.test.js
 1
 ```
 
-Angka 1 di baris terakhir menunjukkan berkas tes ikut berubah. Itu melanggar aturan dan layak dikembalikan: refactoring murni nggak mengubah tes.
+The 1 on the last line shows that a test file changed too. That breaks the rule and is worth reverting: a pure refactoring doesn't change tests.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Simpan pemeriksaan ini sebagai skrip kecil di repositori, misalnya `scripts/check-scope.sh`, dan minta agent menjalankannya sebelum melapor selesai. Batas yang bisa dijalankan lebih dipercaya daripada batas yang cuma ditulis di prompt.
+<Aside type="tip" title="If an AI agent does the work">
+Keep this check as a small script in the repository, for example `scripts/check-scope.sh`, and ask the agent to run it before it reports that it is done. A limit you can run is more trustworthy than one that is only written in a prompt.
 </Aside>
 
-## Satu refactoring per tugas
+## One refactoring per task
 
-Hindari tugas seperti "ekstrak pajak, ganti nama variabel, dan hapus kode mati". Tiga hal itu menghasilkan diff campuran yang sulit ditinjau, dan kalau satu bermasalah, kamu terpaksa membatalkan semuanya. Satu refactoring per tugas, satu commit per tugas.
+Avoid tasks like "extract the tax, rename the variables, and delete the dead code". Those three things produce a mixed diff that is hard to review, and if one of them has a problem, you have to revert all of it. One refactoring per task, one commit per task.
 
-## Ringkasan
+## Summary
 
-- Tulis tugas yang sempit: satu refactoring, lokasinya, dan apa yang nggak boleh berubah.
-- Kunci perilaku dengan tes yang sudah kamu tinjau sebelum agent mulai merapikan.
-- Periksa berkas yang berubah dengan `git diff --name-only`, dan kembalikan kalau tes ikut berubah.
-- Satu refactoring per tugas supaya diff mudah ditinjau dan mudah dibatalkan.
+- Write a narrow task: one refactoring, where it happens, and what must not change.
+- Lock the behavior with tests you have reviewed before the agent starts tidying.
+- Check the changed files with `git diff --name-only`, and revert if a test changed too.
+- One refactoring per task, so the diff is easy to review and easy to undo.

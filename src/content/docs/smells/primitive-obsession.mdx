@@ -1,23 +1,23 @@
 ---
-title: Primitive Obsession
-description: Mengenali kode yang memakai string dan angka mentah untuk konsep yang punya aturan, lalu menggantinya dengan tipe kecil yang memvalidasi dirinya sendiri sehingga bug nggak lolos diam-diam.
+title: "Primitive Obsession"
+description: "Recognize code that uses raw strings and numbers for concepts that have rules, then replace them with small types that validate themselves so bugs can't slip through silently."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Primitive obsession ialah kebiasaan memakai string, angka, dan boolean mentah untuk konsep yang sebenarnya punya aturan: email, uang, id pelanggan, persentase. Semua tampak sederhana sampai ada nilai yang salah yang lolos tanpa ada yang menyadari.
+Primitive obsession is the habit of using raw strings, numbers, and booleans for concepts that actually have rules: an email, money, a customer id, a percentage. It all looks simple until a wrong value slips through without anyone noticing.
 
-![Ilustrasi untuk bab Primitive Obsession](../../../assets/chapter-art/smells-primitive-obsession.svg)
+![Illustration for the chapter Primitive Obsession](../../../assets/chapter-art/smells-primitive-obsession.svg)
 
-## Gejalanya
+## The symptoms
 
-Beberapa tanda yang gampang dikenali. Fungsi menerima banyak parameter bertipe sama berurutan, seperti `(string, string, number, number)`. Validasi format yang sama ditulis ulang di banyak tempat. Variabel bernama `amount` yang kadang rupiah dan kadang sen. Komentar yang menjelaskan arti sebuah string, seperti "format YYYY-MM-DD".
+A few signs are easy to recognize. A function takes many parameters of the same type in a row, like `(string, string, number, number)`. The same format validation is rewritten in many places. A variable called `amount` that is sometimes dollars and sometimes cents. A comment that explains what a string means, like "format YYYY-MM-DD".
 
-## Contoh: uang sebagai angka
+## Example: money as a number
 
-Menyimpan uang sebagai angka desimal mengundang kesalahan pembulatan dan campur aduk satuan.
+Storing money as a decimal number invites rounding errors and mixed-up units.
 
 ```js
 const price = 0.1;
@@ -31,11 +31,11 @@ console.log(price * quantity === 0.3);
 false
 ```
 
-Hasilnya 0.30000000000000004, dan perbandingan dengan 0.3 gagal. Itu perilaku bilangan desimal biner, bukan bug, tapi membuat uang sebagai angka mentah berbahaya.
+The result is 0.30000000000000004, and the comparison with 0.3 fails. That is how binary decimals behave, not a bug, but it makes money as a raw number dangerous.
 
-## Sesudah: tipe kecil yang jelas
+## After: a small, clear type
 
-Bungkus konsep uang dalam kelas yang menyimpan satuan terkecil sebagai bilangan bulat dan menolak nilai nggak valid. Semua aturan ada di satu tempat.
+Wrap the concept of money in a class that stores the smallest unit as an integer and rejects invalid values. All the rules live in one place.
 
 ```js
 class Money {
@@ -77,23 +77,23 @@ true
 Money must be a whole number of cents
 ```
 
-Perhitungannya tepat, dan nilai pecahan ditolak sejak dibuat. Fungsi lain sekarang menerima `Money`, bukan angka, jadi mustahil keliru memberi jumlah barang di tempat harga.
+The arithmetic is exact, and fractional values are rejected at creation. Other functions now accept `Money`, not a number, so it is impossible to pass a quantity where a price belongs.
 
-## Mengubah bertahap
+## Changing gradually
 
-Jangan menulis ulang semuanya. Mulai dari satu konsep yang paling sering salah, buat tipenya, lalu ganti penggunaan satu per satu sambil menjaga tes tetap hijau. Tipe baru menunjukkan secara jujur di mana saja nilai mentah masih dipakai.
+Don't rewrite everything. Start with the one concept that goes wrong most often, create its type, then replace usages one by one while keeping the tests green. The new type shows honestly where raw values are still being used.
 
-## Jangan berlebihan
+## Don't overdo it
 
-Nggak setiap string butuh kelas. Pakai pembungkus untuk konsep yang punya aturan atau yang sering tertukar. Nama sederhana seperti `label` nggak perlu. Ukurannya: kalau ada validasi atau operasi yang berulang untuk nilai itu, tipe kecil menghemat kode dan bug.
+Not every string needs a class. Use a wrapper for concepts that have rules or that often get mixed up. A plain name like `label` doesn't need one. The yardstick: if there is validation or an operation that repeats for that value, a small type saves code and bugs.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari parameter berurutan bertipe sama di kode agent, dan angka yang dipakai sebagai uang. Minta ia memperkenalkan tipe kecil untuk satu konsep, disertai tes untuk nilai nggak valid.
+<Aside type="tip" title="If an AI agent does the work">
+Look for consecutive parameters of the same type in the agent's code, and for numbers used as money. Ask it to introduce a small type for one concept, with tests for invalid values.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Primitive obsession memakai tipe mentah untuk konsep yang punya aturan.
-- Gejalanya: parameter sejenis berurutan, validasi berulang, dan satuan yang campur aduk.
-- Tipe kecil menyimpan aturan di satu tempat dan menolak nilai nggak valid sejak dibuat.
-- Ganti bertahap, dan pakai hanya untuk konsep yang benar-benar punya aturan.
+- Primitive obsession uses raw types for concepts that have rules.
+- The symptoms: consecutive parameters of the same kind, repeated validation, and mixed-up units.
+- A small type keeps the rules in one place and rejects invalid values at creation.
+- Change gradually, and use it only for concepts that really have rules.

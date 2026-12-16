@@ -1,17 +1,17 @@
 ---
 title: Learn Refactoring
-description: "Belajar refactoring dalam bahasa Indonesia: code smell, extract function, menyederhanakan kondisi, menghapus duplikasi, dan mengubah kode lama dengan aman, termasuk saat dikerjakan AI agent."
+description: "Learn refactoring in English: code smells, extract function, simplifying conditions, removing duplication, and changing old code safely, including when an AI agent does the work."
 template: splash
 hero:
-  tagline: Refactoring ialah mengubah susunan kode tanpa mengubah perilakunya. Pelajari langkah kecil yang aman, dan cara memastikan agent nggak diam-diam mengubah perilaku.
+  tagline: Refactoring means rearranging code without changing what it does. Learn the small, safe steps, and how to make sure an agent doesn't quietly change behavior.
   image:
     file: ../../assets/hero.svg
     alt: ""
   actions:
-    - text: Mulai belajar
+    - text: Start learning
       link: getting-started/what-is-refactoring/
       icon: right-arrow
-    - text: Langsung ke Extract Function
+    - text: Jump to Extract Function
       link: functions/extract-function/
       variant: minimal
 ---
@@ -19,31 +19,31 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>15</strong><span>bab pendek</span></div>
-	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>32</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>15</strong><span>short chapters</span></div>
+	<div><strong>6</strong><span>sections</span></div>
+	<div><strong>32</strong><span>code blocks to try</span></div>
 </div>
 
-## Isi materi
+## What is inside
 
 <div class="home-chapters">
 
 <section class="chap" data-section="getting-started" data-total="2">
 <img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Mulai
+### Getting started
 
-<p class="chap__desc">Arti refactoring dan tes karakterisasi sebagai jaring pengaman.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">What refactoring means, and characterization tests as a safety net.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
-<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Getting started chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Getting started</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="getting-started/what-is-refactoring/" title="Memahami refactoring sebagai perubahan struktur kode tanpa mengubah perilakunya, dua topi yang nggak boleh dipakai bersamaan, dan cara membuktikan bahwa perilakunya benar-benar sama.">Apa Itu Refactoring</a><small>3 mnt</small></li>
-<li><a href="getting-started/characterization-tests/" title="Mengunci perilaku kode lama yang belum punya tes dengan mencatat keluarannya dulu, lalu memakai catatan itu untuk mengecek bahwa refactor nggak mengubah apa pun.">Tes Karakterisasi sebagai Jaring Pengaman</a><small>3 mnt</small></li>
+<li><a href="getting-started/what-is-refactoring/" title="Understand refactoring as changing the structure of code without changing its behavior, the two hats you must not wear at once, and how to prove the behavior is really the same.">What Is Refactoring</a><small>3 min</small></li>
+<li><a href="getting-started/characterization-tests/" title="Lock in the behavior of old code that has no tests by recording its output first, then use that record to check that a refactor didn't change anything.">Characterization Tests as a Safety Net</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -53,20 +53,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="smells" data-total="3">
 <img class="chap__art" src="sections/smells.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Bau Kode
+### Code smells
 
-<p class="chap__desc">Mengenali code smell, nama yang buruk, dan komentar yang menggantikan kode jelas.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Spotting code smells, bad names, and comments that stand in for clear code.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Bau Kode">
-<form method="dialog" class="chap__dialog-head"><strong>Bau Kode</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Code smells chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Code smells</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="smells/code-smells/" title="Mengenali tanda-tanda kode yang perlu dirapikan, yaitu fungsi panjang, angka ajaib, parameter berlebihan, dan duplikasi, lalu memeriksanya dengan pemindai sederhana.">Mengenali Code Smell</a><small>3 mnt</small></li>
-<li><a href="smells/naming-comments/" title="Mengganti komentar penjelas dengan nama yang menjelaskan sendiri, dan menyisakan komentar hanya untuk alasan di balik kode, dengan contoh sebelum dan sesudah.">Nama yang Jelas dan Komentar yang Berguna</a><small>3 mnt</small></li>
-<li><a href="smells/primitive-obsession/" title="Mengenali kode yang memakai string dan angka mentah untuk konsep yang punya aturan, lalu menggantinya dengan tipe kecil yang memvalidasi dirinya sendiri sehingga bug nggak lolos diam-diam.">Primitive Obsession</a><small>3 mnt</small></li>
+<li><a href="smells/code-smells/" title="Recognize signs of code that needs tidying, such as long functions, magic numbers, too many parameters, and duplication, and check for them with a simple scanner.">Recognizing Code Smells</a><small>3 min</small></li>
+<li><a href="smells/naming-comments/" title="Replace explanatory comments with names that explain themselves, and keep comments only for the reasons behind the code, with before and after examples.">Clear Names and Useful Comments</a><small>3 min</small></li>
+<li><a href="smells/primitive-obsession/" title="Recognize code that uses raw strings and numbers for concepts that have rules, then replace them with small types that validate themselves so bugs can't slip through silently.">Primitive Obsession</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -76,20 +76,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="functions" data-total="3">
 <img class="chap__art" src="sections/functions.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Fungsi
+### Functions
 
-<p class="chap__desc">Memecah fungsi panjang dan menyederhanakan kondisi bersarang.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Breaking up long functions and simplifying nested conditions.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Fungsi">
-<form method="dialog" class="chap__dialog-head"><strong>Fungsi</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Functions chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Functions</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="functions/extract-function/" title="Memecah fungsi panjang menjadi fungsi kecil bernama jelas dengan teknik extract function, langkah demi langkah, sambil menjaga hasilnya tetap sama di tiap langkah.">Extract Function</a><small>3 mnt</small></li>
-<li><a href="functions/simplify-conditionals/" title="Meratakan if bersarang dengan guard clause, mengganti rangkaian if dengan tabel pencarian, dan menghapus flag boolean yang membingungkan, sambil menjaga hasil tetap sama.">Menyederhanakan Kondisi Bersarang</a><small>3 mnt</small></li>
-<li><a href="functions/loops-to-pipelines/" title="Mengubah loop yang mengerjakan banyak hal sekaligus menjadi rangkaian langkah map, filter, dan reduce yang masing-masing punya satu tugas, dengan tes yang menjaga hasilnya tetap sama.">Dari Loop Panjang ke Pipeline</a><small>3 mnt</small></li>
+<li><a href="functions/extract-function/" title="Break a long function into small, clearly named functions with the extract function technique, step by step, while keeping the result the same at every step.">Extract Function</a><small>3 min</small></li>
+<li><a href="functions/simplify-conditionals/" title="Flatten nested ifs with guard clauses, replace chains of ifs with a lookup table, and remove confusing boolean flags, while keeping the result the same.">Simplifying Nested Conditions</a><small>3 min</small></li>
+<li><a href="functions/loops-to-pipelines/" title="Turn a loop that does many things at once into a chain of map, filter, and reduce steps that each have one job, with tests that keep the result the same.">From Long Loops to Pipelines</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -99,20 +99,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="structure" data-total="3">
 <img class="chap__art" src="sections/structure.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Struktur
+### Structure
 
-<p class="chap__desc">Menghapus duplikasi dan merapikan data serta parameter.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Removing duplication and tidying data and parameters.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Struktur">
-<form method="dialog" class="chap__dialog-head"><strong>Struktur</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Structure chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Structure</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="structure/remove-duplication/" title="Menyatukan kode yang berulang lewat fungsi bersama, aturan tiga kali sebelum mengabstraksi, dan cara membedakan duplikasi yang sungguhan dengan kemiripan yang kebetulan.">Menghapus Duplikasi dengan Hati-hati</a><small>3 mnt</small></li>
-<li><a href="structure/data-and-parameters/" title="Menyederhanakan daftar parameter panjang dengan objek opsi, mengelompokkan data yang selalu bepergian bersama, dan memberi nilai bawaan agar pemanggilan lebih jelas.">Merapikan Data dan Parameter</a><small>3 mnt</small></li>
-<li><a href="structure/separate-io-from-logic/" title="Menarik perhitungan murni keluar dari fungsi yang membaca berkas, memanggil jaringan, atau mencetak, sehingga logikanya mudah dites tanpa menyiapkan lingkungan.">Memisahkan Logika dari I/O</a><small>3 mnt</small></li>
+<li><a href="structure/remove-duplication/" title="Merge repeated code with shared functions, the rule of three before abstracting, and how to tell real duplication from a coincidental resemblance.">Removing Duplication Carefully</a><small>3 min</small></li>
+<li><a href="structure/data-and-parameters/" title="Simplify long parameter lists with an options object, group data that always travels together, and add default values so calls are clearer.">Tidying Data and Parameters</a><small>3 min</small></li>
+<li><a href="structure/separate-io-from-logic/" title="Pull pure calculation out of functions that read files, call the network, or print, so the logic is easy to test without setting up an environment.">Separating Logic from I/O</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -122,19 +122,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="legacy" data-total="2">
 <img class="chap__art" src="sections/legacy.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Kode Lama
+### Legacy code
 
-<p class="chap__desc">Mengubah sistem lama lewat langkah kecil dan menghapus kode mati dengan aman.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">Changing an old system in small steps and deleting dead code safely.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Kode Lama">
-<form method="dialog" class="chap__dialog-head"><strong>Kode Lama</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Legacy code chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Legacy code</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="legacy/small-steps/" title="Mengganti API internal tanpa merusak pemakainya lewat parallel change, yaitu menambah versi baru, memindahkan pemanggil satu per satu, lalu menghapus yang lama.">Mengubah Kode Lama dalam Langkah Kecil</a><small>3 mnt</small></li>
-<li><a href="legacy/safe-deletion/" title="Menemukan fungsi yang nggak dipakai lewat pencarian referensi, memastikan nggak ada pemakaian dinamis, menghapusnya dalam commit terpisah, dan mengandalkan riwayat git untuk memulihkannya.">Menghapus Kode Mati dengan Aman</a><small>3 mnt</small></li>
+<li><a href="legacy/small-steps/" title="Replace an internal API without breaking its users through a parallel change: add the new version, move callers over one by one, then remove the old one.">Changing Old Code in Small Steps</a><small>3 min</small></li>
+<li><a href="legacy/safe-deletion/" title="Find unused functions by searching for references, make sure nothing uses them dynamically, delete them in a separate commit, and rely on git history to recover them.">Deleting Dead Code Safely</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -144,19 +144,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="agent" data-total="2">
 <img class="chap__art" src="sections/agent.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Bersama Agent
+### With agents
 
-<p class="chap__desc">Memberi tugas refactor ke agent dan memeriksa diff-nya.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">Giving a refactoring task to an agent and checking its diff.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Bersama Agent">
-<form method="dialog" class="chap__dialog-head"><strong>Bersama Agent</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="With agents chapters">
+<form method="dialog" class="chap__dialog-head"><strong>With agents</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="agent/refactor-with-agent/" title="Menulis tugas refactor yang bisa dikerjakan agent dengan aman, yaitu cakupan yang sempit, tes yang dikunci dulu, batas berkas yang boleh diubah, dan pemeriksaan diff setelahnya.">Menyerahkan Refactor ke AI Agent</a><small>3 mnt</small></li>
-<li><a href="agent/reviewing-refactor-diffs/" title="Membaca diff refactor dengan mata curiga, mengenali tanda-tanda perilaku yang berubah diam-diam seperti kondisi yang bergeser, angka yang berubah, dan error handling yang hilang, dengan pemindai diff sederhana.">Meninjau Diff Refactor dari Agent</a><small>3 mnt</small></li>
+<li><a href="agent/refactor-with-agent/" title="Write a refactoring task an agent can do safely: a narrow scope, tests locked in first, a limit on which files may change, and a diff check afterward.">Handing a Refactor to an AI Agent</a><small>3 min</small></li>
+<li><a href="agent/reviewing-refactor-diffs/" title="Read a refactor diff with a suspicious eye and spot signs of behavior that changed silently, like a shifted condition, a changed number, or lost error handling, with a simple diff scanner.">Reviewing Refactor Diffs from an Agent</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -169,11 +169,11 @@ import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-sample__text">
 
-## Seperti ini isi babnya
+## What a chapter looks like
 
-Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+Every chapter has examples you can run, with their output.
 
-<a class="sample-link" href="functions/extract-function/">Dari bab Extract Function</a>
+<a class="sample-link" href="functions/extract-function/">From the chapter Extract Function</a>
 
 </div>
 
@@ -181,52 +181,52 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 </div>
 
-## Cocok untuk siapa
+## Who this is for
 
 <div class="fit">
-<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang mewarisi kode orang lain</li><li>Yang ingin merapikan kode tanpa takut merusaknya</li><li>Yang memberi tugas refactor ke AI agent</li></ul></div>
-<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>JavaScript dasar dan Node.js 22 ke atas</li><li>Pernah menulis tes sederhana lebih baik, tapi nggak wajib</li><li>Git untuk melihat diff</li></ul></div>
-<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Bisa mengubah struktur kode dalam langkah kecil</li><li>Bisa memakai tes sebagai jaring pengaman</li><li>Bisa memeriksa bahwa refactor nggak mengubah perilaku</li></ul></div>
+<div><Icon name="open-book" /><strong>Good for</strong><ul><li>Developers who inherited someone else's code</li><li>Anyone who wants to tidy code without fear of breaking it</li><li>Anyone who hands refactoring tasks to an AI agent</li></ul></div>
+<div><Icon name="setting" /><strong>What you need</strong><ul><li>Basic JavaScript and Node.js 22 or later</li><li>Having written a simple test helps, but isn't required</li><li>Git, to look at diffs</li></ul></div>
+<div><Icon name="approve-check" /><strong>When you finish</strong><ul><li>You can change code structure in small steps</li><li>You can use tests as a safety net</li><li>You can check that a refactor didn't change behavior</li></ul></div>
 </div>
 
-## Jalur belajar
+## Learning path
 
 <ol class="path">
-<li><strong>Mulai</strong><span><a href="getting-started/what-is-refactoring/">Apa Itu Refactoring</a><a href="getting-started/characterization-tests/">Tes Karakterisasi sebagai Jaring Pengaman</a></span></li>
-<li><strong>Bau Kode</strong><span><a href="smells/code-smells/">Mengenali Code Smell</a><a href="smells/naming-comments/">Nama yang Jelas dan Komentar yang Berguna</a><a href="smells/primitive-obsession/">Primitive Obsession</a></span></li>
-<li><strong>Fungsi</strong><span><a href="functions/extract-function/">Extract Function</a><a href="functions/simplify-conditionals/">Menyederhanakan Kondisi Bersarang</a><a href="functions/loops-to-pipelines/">Dari Loop Panjang ke Pipeline</a></span></li>
-<li><strong>Struktur</strong><span><a href="structure/remove-duplication/">Menghapus Duplikasi dengan Hati-hati</a><a href="structure/data-and-parameters/">Merapikan Data dan Parameter</a><a href="structure/separate-io-from-logic/">Memisahkan Logika dari I/O</a></span></li>
-<li><strong>Kode Lama</strong><span><a href="legacy/small-steps/">Mengubah Kode Lama dalam Langkah Kecil</a><a href="legacy/safe-deletion/">Menghapus Kode Mati dengan Aman</a></span></li>
-<li><strong>Bersama Agent</strong><span><a href="agent/refactor-with-agent/">Menyerahkan Refactor ke AI Agent</a><a href="agent/reviewing-refactor-diffs/">Meninjau Diff Refactor dari Agent</a></span></li>
+<li><strong>Getting started</strong><span><a href="getting-started/what-is-refactoring/">What Is Refactoring</a><a href="getting-started/characterization-tests/">Characterization Tests as a Safety Net</a></span></li>
+<li><strong>Code smells</strong><span><a href="smells/code-smells/">Recognizing Code Smells</a><a href="smells/naming-comments/">Clear Names and Useful Comments</a><a href="smells/primitive-obsession/">Primitive Obsession</a></span></li>
+<li><strong>Functions</strong><span><a href="functions/extract-function/">Extract Function</a><a href="functions/simplify-conditionals/">Simplifying Nested Conditions</a><a href="functions/loops-to-pipelines/">From Long Loops to Pipelines</a></span></li>
+<li><strong>Structure</strong><span><a href="structure/remove-duplication/">Removing Duplication Carefully</a><a href="structure/data-and-parameters/">Tidying Data and Parameters</a><a href="structure/separate-io-from-logic/">Separating Logic from I/O</a></span></li>
+<li><strong>Legacy code</strong><span><a href="legacy/small-steps/">Changing Old Code in Small Steps</a><a href="legacy/safe-deletion/">Deleting Dead Code Safely</a></span></li>
+<li><strong>With agents</strong><span><a href="agent/refactor-with-agent/">Handing a Refactor to an AI Agent</a><a href="agent/reviewing-refactor-diffs/">Reviewing Refactor Diffs from an Agent</a></span></li>
 </ol>
 
-## Cara belajar di sini
+## How learning works here
 
 <div class="how">
-<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
-<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
-<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
-<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+<div><Icon name="document" /><strong>Short chapters</strong><span>About 3 minutes each</span></div>
+<div><Icon name="laptop" /><strong>Runnable</strong><span>Examples run on your computer</span></div>
+<div><Icon name="approve-check" /><strong>Output checked</strong><span>Compare results line by line</span></div>
+<div><Icon name="star" /><strong>Progress saved</strong><span>Finished chapters get a tick in your browser</span></div>
 </div>
 
-## Pertanyaan umum
+## FAQ
 
 <div class="faq">
 <details>
-<summary>Bedanya dengan menulis ulang?</summary>
-<p>Menulis ulang membuang kode lama. Refactoring mengubahnya bertahap, dan tes tetap hijau di setiap langkah.</p>
+<summary>How is it different from a rewrite?</summary>
+<p>A rewrite throws the old code away. Refactoring changes it gradually, and the tests stay green at every step.</p>
 </details>
 <details>
-<summary>Perlu tes dulu?</summary>
-<p>Ya, minimal tes yang mengunci perilaku sekarang. Itu dibahas di bab kedua.</p>
+<summary>Do I need tests first?</summary>
+<p>Yes, at least tests that lock in today's behavior. The second chapter covers that.</p>
 </details>
 <details>
-<summary>Kapan sebaiknya nggak refactor?</summary>
-<p>Saat nggak ada cara memeriksa perilaku, atau saat tenggat memaksa. Bab kode lama membahas cara memulai kecil.</p>
+<summary>When should I not refactor?</summary>
+<p>When there is no way to check behavior, or when a deadline forces your hand. The legacy code chapters show how to start small.</p>
 </details>
 </div>
 
 <div class="cta">
-<div><strong>Mulai dari bab 1</strong><span>Apa Itu Refactoring</span></div>
-<a href="getting-started/what-is-refactoring/">Buka bab</a>
+<div><strong>Start with chapter 1</strong><span>What Is Refactoring</span></div>
+<a href="getting-started/what-is-refactoring/">Open chapter</a>
 </div>

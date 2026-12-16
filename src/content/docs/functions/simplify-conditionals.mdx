@@ -1,19 +1,19 @@
 ---
-title: Menyederhanakan Kondisi Bersarang
-description: Meratakan if bersarang dengan guard clause, mengganti rangkaian if dengan tabel pencarian, dan menghapus flag boolean yang membingungkan, sambil menjaga hasil tetap sama.
+title: "Simplifying Nested Conditions"
+description: "Flatten nested ifs with guard clauses, replace chains of ifs with a lookup table, and remove confusing boolean flags, while keeping the result the same."
 sidebar:
   order: 2
 ---
 
-Kondisi yang bersarang dalam membuat pembaca harus mengingat banyak syarat sekaligus. Tiga teknik di bab ini meratakannya: guard clause, tabel pencarian, dan menghapus flag.
+Deeply nested conditions make the reader remember many requirements at once. The three techniques in this chapter flatten them: guard clauses, lookup tables, and removing flags.
 
-![Ilustrasi untuk bab Menyederhanakan Kondisi Bersarang](../../../assets/chapter-art/functions-simplify-conditionals.svg)
+![Illustration for the chapter Simplifying Nested Conditions](../../../assets/chapter-art/functions-simplify-conditionals.svg)
 
-## Guard clause: tangani yang aneh dulu
+## Guard clauses: handle the odd cases first
 
-Alih-alih membungkus jalur utama di dalam `if` berlapis, tangani kasus pengecualian di awal dan langsung keluar. Jalur utama jadi lurus di sisi kiri, tanpa lekukan.
+Instead of wrapping the main path in layered `if`s, handle the exceptional cases at the start and return right away. The main path then runs straight down the left side, with no indentation.
 
-Fungsi ini memutuskan apakah pengguna boleh menarik uang. Kondisinya benar, tapi bersarang tiga lapis.
+This function decides whether a user may withdraw money. The conditions are right, but they are nested three levels deep.
 
 ```js
 function canWithdrawOld(user, amount) {
@@ -39,7 +39,7 @@ true
 false
 ```
 
-Dengan guard clause, tiap syarat yang gagal langsung mengembalikan `false`, dan hanya kasus yang lolos semuanya yang sampai di baris terakhir.
+With guard clauses, every requirement that fails returns `false` immediately, and only the case that passes everything reaches the last line.
 
 ```js
 function canWithdraw(user, amount) {
@@ -60,9 +60,9 @@ false
 false
 ```
 
-## Tabel pencarian menggantikan if berantai
+## A lookup table instead of an if chain
 
-Rangkaian `if` atau `switch` yang cuma memetakan satu nilai ke nilai lain bisa diganti objek. Datanya terpisah dari logikanya, dan menambah baris baru tinggal menambah satu entri.
+A chain of `if`s or a `switch` that only maps one value to another can be replaced with an object. The data is separate from the logic, and adding a new row just means adding one entry.
 
 ```js
 function shippingDaysOld(zone) {
@@ -87,21 +87,21 @@ sumatra true
 papua true
 ```
 
-Satu jebakan: `SHIPPING_DAYS['toString']` mengembalikan fungsi bawaan objek. Kalau kunci bisa berasal dari pengguna, pakai `Map` atau objek tanpa prototipe.
+One trap: `SHIPPING_DAYS['toString']` returns the object's built-in function. If the key can come from a user, use a `Map` or an object with no prototype.
 
-## Flag boolean yang membingungkan
+## Confusing boolean flags
 
-Parameter boolean seperti `render(data, true, false)` nggak bisa dibaca di tempat pemanggilan. Ganti dengan dua fungsi bernama jelas, atau objek opsi dengan nama. Pemanggilan `render(data, { compact: true })` menjelaskan dirinya sendiri.
+A boolean parameter like `render(data, true, false)` can't be read at the call site. Replace it with two clearly named functions, or an options object with names. The call `render(data, { compact: true })` explains itself.
 
-Perhatikan bahwa guard clause mengubah bentuk kode tapi nggak mengubah hasilnya. Karena itu tes yang sama harus lolos sebelum dan sesudah. Kalau kamu merasa perlu mengubah tes, berhenti sejenak: ada kemungkinan perilakunya ikut berubah tanpa sengaja.
+Notice that a guard clause changes the shape of the code but not its result. That is why the same tests must pass before and after. If you feel you need to change a test, stop for a moment: the behavior may have changed by accident.
 
-## Jangan menyederhanakan sampai hilang arti
+## Don't simplify until the meaning is gone
 
-Meratakan kondisi punya batas. Kalau tiga guard clause berurutan mulai terasa seperti daftar aturan yang acak, mungkin yang kamu butuhkan ialah fungsi bernama untuk mengelompokkannya, misalnya `isEligible(user)`. Dan hati-hati dengan kondisi yang punya efek samping di tengahnya: memindahkan `return` lebih awal bisa melewati pembersihan yang tadinya selalu jalan. Selalu baca ulang apa yang terjadi di jalur yang kamu potong.
+Flattening conditions has limits. If three guard clauses in a row start to feel like a list of random rules, what you may need is a named function to group them, like `isEligible(user)`. And be careful with conditions that have side effects in the middle: moving a `return` earlier can skip cleanup that used to always run. Always re-read what happens on the path you cut.
 
-## Ringkasan
+## Summary
 
-- Guard clause menangani kasus pengecualian di awal, sehingga jalur utama tetap lurus.
-- Tabel pencarian menggantikan if berantai yang memetakan satu nilai ke nilai lain.
-- Parameter boolean sulit dibaca di tempat pemanggilan. Ganti dengan nama atau objek opsi.
-- Hasil sebelum dan sesudah harus sama. Tes yang perlu diubah ialah tanda bahaya.
+- Guard clauses handle exceptional cases first, so the main path stays straight.
+- A lookup table replaces an if chain that maps one value to another.
+- Boolean parameters are hard to read at the call site. Replace them with names or an options object.
+- The result before and after must be the same. A test that needs to change is a warning sign.
