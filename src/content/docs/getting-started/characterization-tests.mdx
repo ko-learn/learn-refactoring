@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Before you move furniture in a rented flat, you take photos. Later, you can put everything back exactly as it was. To refactor safely, you need something like that too: a way to know that the behavior didn't change. If the old code has no tests, you don't have to guess what it should do. Just write down what it does right now.
+Before you move furniture in a rented flat, you take photos. Later, you can put everything back exactly as it was. To refactor safely, you need photos of your code: a way to know that the behavior didn't change. If the old code has no tests, you don't have to guess what it should do. Just write down what it does right now.
 
 ![Illustration for the chapter Characterization Tests as a Safety Net](../../../assets/chapter-art/getting-started-characterization-tests.svg)
 
@@ -94,7 +94,7 @@ If just one combination is different, `assert.equal` throws an error and the pro
 
 ## When to throw these tests away
 
-A characterization test is like the scaffolding on a building: you take it down when the work is done. As soon as you understand the real rules, replace it with tests that explain what you want, like "a parcel up to 1 kg in zone A costs 5". Don't keep a giant snapshot as your only test forever. When it fails, it doesn't tell you which rule is broken.
+A characterization test is the scaffolding on a building: you take it down when the work is done. As soon as you understand the real rules, replace it with tests that explain what you want, like "a parcel up to 1 kg in zone A costs 5". Don't keep a giant snapshot as your only test forever. When it fails, it doesn't tell you which rule is broken.
 
 ## Beware of random results
 
