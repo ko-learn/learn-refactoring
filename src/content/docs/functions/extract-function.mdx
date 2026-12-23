@@ -5,13 +5,13 @@ sidebar:
   order: 1
 ---
 
-Extract function is the most commonly used refactoring: take a piece of code that has one purpose, move it into its own function, and give it a name that explains that purpose. The result is that the original function reads like a list of steps.
+A recipe says "make the sauce", and the steps for the sauce are on another page. So you can read the main recipe in ten seconds. Extract function does the same for your code, and it's the refactoring that people use most. You take a piece of code with one purpose, move it into its own function, and give it a name that says what it does. After that, the old function reads like a list of steps.
 
 ![Illustration for the chapter Extract Function](../../../assets/chapter-art/functions-extract-function.svg)
 
 ## Even one line can be extracted
 
-You don't need to wait for a big chunk. If one expression takes a second to understand, it deserves a name. The smallest example: computing a total from a list of items.
+You don't have to wait until you find a big piece. If you need a second to understand an expression, it should have a name. Here's the smallest example: the total of a list of items.
 
 ```js
 const items = [{ price: 10, qty: 2 }, { price: 5, qty: 3 }];
@@ -23,11 +23,11 @@ console.log(total);
 35
 ```
 
-The reader still has to unpack the `reduce` to know what it does. After extraction, the function name tells the story, and the formula lives in one place.
+Whoever reads this has to take the `reduce` apart to know what it does. If you extract it, the name tells you, and the formula is in only one place.
 
 ## Extracting from a long function
 
-The function below prints a receipt, but it does three things: computes the subtotal, computes the tax, and builds the text. Those three things aren't obvious at a glance because they are mixed together.
+The function below makes a receipt, but it does three things: it works out the subtotal, works out the tax, and builds the text. You don't see that right away, because it's all mixed together.
 
 ```js
 function receipt(items) {
@@ -53,7 +53,7 @@ Tax 6050
 Total 61050
 ```
 
-Now extract them one at a time. After each extraction, run it again and make sure the output is the same. The final result:
+Now extract them, one at a time. After each one, run the code again and make sure that the output is the same. This is what you get in the end:
 
 ```js
 const TAX_RATE = 0.11;
@@ -87,19 +87,18 @@ Tax 6050
 Total 61050
 ```
 
-The output is identical. The `receipt` function now reads like a plan: compute the subtotal, compute the tax, build the lines. Each small function can also be tested on its own.
+The output is exactly the same. The function `receipt` now reads like a plan: work out the subtotal, work out the tax, build the lines. And you can test each small function alone.
 
 ## Guidance for cutting
 
-Look for parts you can give an honest verb name, like `taxOn` or `lineFor`. If you struggle to name it, the piece probably does two things or isn't a unit. Avoid cutting so fine that a function only wraps a single operator without adding meaning. And don't forget side effects: an extracted function should take everything it needs through parameters and return its result, instead of changing variables outside.
+Look for parts that you can give an honest name, like `taxOn` or `lineFor`. If you can't find a good name, the piece probably does two things, or it doesn't really belong together. Don't cut too small either: a function that only wraps one operator and explains nothing doesn't help. And think of side effects. The new function should get everything that it needs through its parameters and return a result. It shouldn't change variables outside.
 
 ## When a piece deserves extracting
 
-There are three signs. First, you feel the need to write a comment to explain a block. That comment is a candidate for a function name. Second, the same block shows up in two or more places. Third, you want to test one part without running the whole function. If any one holds, extract. If none do, leave it, because a function cut up for no reason forces readers to jump between functions just to follow one flow.
+There are three signs that you should extract something. First, you want to write a comment to explain a block. That comment is probably a good name for a function. Second, the same block is in two or more places. Third, you want to test one part without running the whole function. If one of these is true, extract it. If not, leave it. When a function is cut up for no reason, people have to jump around just to follow one flow.
 
 ## Summary
 
-- Extract function moves a meaningful piece into a named function, so the original reads like a list of steps.
-- Extract one piece at a time, and run it again to make sure the result is the same.
-- An honest verb name signals the right piece. Trouble naming it signals the wrong piece.
-- An extracted function should take input through parameters and return a result, without changing outside variables.
+With extract function, you move a piece of code that means something into its own function with a name. Then the old function reads like a list of steps. Extract one piece at a time, and run the code again to make sure that the result is the same.
+
+If it's easy to find an honest name, you chose the right piece. If it's hard, you didn't. The new function should take its input as parameters and return a result, and it shouldn't change variables outside.

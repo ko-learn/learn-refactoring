@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Parameters and data structures decide how easy a function is to use. If callers have to memorize the order of arguments, mistakes are only a matter of time.
+A parcel form has labeled fields: name, street, city. Nobody would send a parcel with just a list of words and hope that the post office guesses the order. Parameters work the same way. They decide how easy it is to use a function. If people have to remember the order of the arguments, sooner or later someone gets it wrong.
 
 ![Illustration for the chapter Tidying Data and Parameters](../../../assets/chapter-art/structure-data-and-parameters.svg)
 
 ## Long parameter lists
 
-Look at this call. Without opening the function definition, you can't tell what `true`, `false`, and `'id'` mean.
+Look at this call. Unless you open the function, you can't tell what `true`, `false`, and `'id'` mean.
 
 ```js
 function createUser(name, email, isAdmin, isActive, locale) {
@@ -33,7 +33,7 @@ console.log(createUser('Ani', 'ani@example.com', false, true, 'id'));
 }
 ```
 
-If someone swaps the two booleans, the code still runs and the result is wrong, with no error. Change it into an object with names, and give defaults to the values that rarely change.
+If someone mixes up the two booleans, the code still runs. The result is wrong, and you get no error. Use an object with names instead, and give default values to everything that rarely changes.
 
 ```js
 function createUser({ name, email, isAdmin = false, isActive = true, locale = 'id' }) {
@@ -55,11 +55,11 @@ console.log(createUser({ name: 'Budi', email: 'budi@example.com', isAdmin: true 
 true
 ```
 
-The call is now readable, the order doesn't matter, and adding a new option doesn't break old callers. One caution: when you use this pattern, remember to check that every old caller has been moved over.
+Now you can read the call, the order doesn't matter, and a new option doesn't break the old callers. One warning: when you change a function to this pattern, check that you've changed every old caller too.
 
 ## Data that always travels together
 
-If three values are almost always sent as a group, for example `latitude`, `longitude`, and `accuracy`, bundle them into one object. A function that takes a single `location` is shorter, and you gain a place to put related logic, like computing distance.
+Maybe you almost always pass three values together, for example `latitude`, `longitude`, and `accuracy`. Put them into one object. A function that takes one `location` is shorter, and you also get a place for the logic that belongs to it, like working out a distance.
 
 ```js
 const jakarta = { lat: -6.2, lng: 106.8 };
@@ -78,19 +78,22 @@ console.log(roughDistance(jakarta, bandung).toFixed(2));
 
 ## Don't mutate arguments
 
-A function that quietly changes the object it receives creates bugs far from their cause. Return a new object. The object spread `{ ...user, active: false }` makes a copy, and the original stays intact.
+If a function quietly changes the object that it gets, you'll have bugs far away from the real reason. Return a new object instead. With the spread `{ ...user, active: false }`, you make a copy, and the original stays as it was.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent changes a function signature, ask it to find every caller with `grep -rn "createUser("`, update each one, and show the search result. A caller that gets missed is often only discovered in production.
+When an agent changes the parameters of a function, ask it to find every caller with `grep -rn "createUser("`, update each one, and show you the result of the search. If one is missed, you often only find out in production.
 </Aside>
 
 ## How long a list is reasonable
 
-Three parameters are usually fine, especially if their types differ and the order is natural, like `add(a, b)`. From four on, consider an object. If a function takes many parameters and most are optional, that is another sign: the function may be doing too much and need splitting, not just wrapping in an object. Moving the problem from a parameter list to a big object doesn't fix the root.
+Three parameters are usually fine, above all if their types are different and the order is natural, like `add(a, b)`. From four on, think about an object. If a function takes many parameters and most of them are optional, that's a sign of something else. Maybe the function does too much, and you should split it and not just put everything into an object. A long list is still a long list when you move it into a big object.
 
 ## Summary
 
-- Long parameter lists, especially with booleans, invite swapped arguments with no error.
-- An options object with defaults makes calls readable and easy to extend.
-- Data that always travels together deserves to be grouped into one object.
-- Avoid mutating arguments. Return a new copy so the effects are easy to trace.
+With a long list of parameters, above all with booleans, people mix up the arguments, and nobody gets an error. An object with options and default values makes calls easy to read, and you can easily add to it.
+
+If some values always go together, put them into one object. And don't change your arguments. Return a new copy, so it's easy to see what happened.
+
+---
+
+**Reviewer's Note:** Two small things about the examples. If you call `createUser()` with no argument at all, it throws an error, because there's nothing to take the fields from. Add `= {}` after the braces if every field is optional. And `roughDistance` works with degrees, so 1.06 isn't a number of kilometers. For real distances on the earth, use the haversine formula. Also remember that the spread only copies the top level: nested objects are still shared.

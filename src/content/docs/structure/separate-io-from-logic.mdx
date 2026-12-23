@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A function that reads a file, computes something, then prints the result mixes three responsibilities. That makes it hard to test: to check the calculation, you have to set up a file and capture the output.
+In a restaurant, the cook doesn't also take orders and carry the plates. So you can test the soup without opening the restaurant. A function that reads a file, works something out, and prints the result does three jobs at once. That makes it hard to test. Just to check the math, you have to prepare a file and catch the output.
 
 ![Illustration for the chapter Separating Logic from I/O](../../../assets/chapter-art/structure-separate-io-from-logic.svg)
 
 ## Before: everything mixed together
 
-This function reads a price list from text, computes the total with tax, then prints it. For the example, the "file" is simulated with a string.
+This function reads a price list from text, works out the total with tax, and prints it. In this example, the "file" is just a string.
 
 ```js
 function printInvoice(fileContent) {
@@ -34,11 +34,11 @@ printInvoice('coffee,20000\nroti,15000');
 Total: 35000, Tax: 3850, Due: 38850
 ```
 
-If you want to confirm the tax is right, you have to pass in a string and read the console output. If the tax rule changes, you have to dissect a function that also handles parsing and printing.
+If you want to check that the tax is right, you have to pass in a string and read what it prints on the console. And if the tax rule changes, you have to work on a function that also reads text and prints.
 
 ## After: a pure core, a thin edge
 
-Separate three things: parsing, calculation, and printing. The calculation core becomes a pure function: same input, same output, no side effects.
+Separate the three things: reading the text, the math, and printing. The math in the middle becomes a pure function. That means the same input always gives the same output, and there are no side effects.
 
 ![A pure core with a thin edge](../../../assets/diagrams/pure-core.svg)
 
@@ -75,27 +75,30 @@ Total: 35000, Tax: 3850, Due: 38850
 { subtotal: 100, tax: 10, total: 110 }
 ```
 
-The last line shows the benefit: `calculate` is tested directly with one object, with no file and no output capture. The overall behavior is still the same, but now each part can be tested and changed on its own.
+The last line shows you why this is good. You can test `calculate` directly with one object, without a file and without catching any output. The whole thing still does the same, but now you can test and change each part alone.
 
 ## The common pattern
 
-This pattern is often called a functional core with an imperative shell. The inside holds pure business logic, and the thin outside deals with the world: files, network, time, console. The thinner the shell, the less you have to mock in tests.
+People often call this pattern a functional core with an imperative shell. Inside, there's only pure business logic. The thin layer outside talks to the world: files, network, time, console. The thinner that layer is, the less you have to mock in your tests.
 
 ## Safe refactoring steps
 
-Do one extraction per step and run the characterization tests in between. Start with the purest part, the calculation, then the parsing, and finally leave the rest as the shell. Don't move everything at once.
+Extract one thing per step, and run the characterization tests in between. Start with the purest part, the math, then take the part that reads the text. What's left is the shell. Don't move everything at once.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check the agent's refactoring result: the core function must not call `console.log`, `fetch`, `fs`, or `Date.now()` inside. If any are still there, ask the agent to turn them into parameters or move them to the shell.
+Check the agent's refactoring: inside the core function, there must be no `console.log`, `fetch`, `fs`, or `Date.now()`. If you still find one, ask the agent to turn it into a parameter or move it to the shell.
 </Aside>
 
 ## A test after the split
 
-After the split, a test for the tax calculation is one line: give it a list of items and a rate, then check the number. No file, no captured console, and no setup. Tests for the thin shell can be fewer, for example one test that confirms the whole flow produces the expected text. If one day that shell test is hard to write, it is a sign that some logic is still stuck in there and deserves to be pulled into the core.
+After the split, a test for the tax is one line: pass in a list of items and a rate, then check the number. You need no file, no console output, and no preparation. For the thin shell, a few tests are enough, for example one that checks that the whole flow gives the text that you expect. If that test gets hard to write one day, there's still some logic in the shell, and you should move it into the core.
 
 ## Summary
 
-- A function that reads, computes, and prints all at once is hard to test.
-- Separate parsing, pure calculation, and formatting from side effects.
-- The pure core is tested directly with small data and no environment setup.
-- Refactor gradually, starting with the purest part, with tests at each step.
+A function that reads, works something out, and prints all at once is hard to test. So keep the text reading, the pure math, and the formatting away from the side effects. You can test the pure core directly with a little data, and you don't have to prepare anything.
+
+Refactor step by step, start with the purest part, and run your tests at each step.
+
+---
+
+**Reviewer's Note:** Many real files end with a new line. With that, `parseItems` gets one empty last line, the price becomes `NaN`, and so do the subtotal and the total. The original function has the same problem, so the refactoring didn't cause it. Skip empty lines and refuse prices that aren't numbers, but do it in a separate commit, because it changes the behavior.

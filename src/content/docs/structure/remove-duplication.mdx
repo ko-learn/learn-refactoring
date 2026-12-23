@@ -5,13 +5,13 @@ sidebar:
   order: 1
 ---
 
-Duplication means one fix has to be repeated in many places, and one missed place becomes a bug. But removing duplication carelessly can produce an abstraction that is harder to understand than the original copies.
+If you write a friend's new phone number in one address book but forget the other two, you'll soon call the wrong number. Duplicated code has the same problem. You have to make one fix in many places, and if you miss one, you have a bug. But if you remove duplication without thinking, you can end up with shared code that's harder to understand than the copies.
 
 ![Illustration for the chapter Removing Duplication Carefully](../../../assets/chapter-art/structure-remove-duplication.svg)
 
 ## Real duplication
 
-These two functions are nearly twins. The only difference is the name of the field they read.
+These two functions are almost twins. The only difference is the name of the field that they read.
 
 ```js
 function userLabel(user) {
@@ -35,7 +35,7 @@ console.log(productLabel({ sku: 'K-1', title: 'Coffee' }));
 [K-1] Coffee
 ```
 
-The truncation rule is one decision spread over two places. If the limit changes to 20 characters, one of them will surely be forgotten. Extract the part that is the same, and leave the part that differs with the caller.
+The rule for cutting the text is one decision, but it's in two places. If the limit changes to 20 characters, someone will surely forget one of them. So extract the part that's the same, and leave the part that's different with the caller.
 
 ```js
 const MAX_LABEL = 12;
@@ -59,19 +59,18 @@ console.log(productLabel({ sku: 'K-1', title: 'Coffee' }));
 
 ## The rule of three
 
-One copy is normal. Two copies can still be forgiven. By the third copy, the pattern is clear and you know exactly which parts are the same and which differ. Abstracting too early is risky: you guess the general shape from two examples, then the third example doesn't fit and the abstraction is forced to hold more and more parameters and exceptions.
+One copy is normal, and you can live with two. With the third one, you see the pattern clearly, and you know exactly which parts are the same and which aren't. It's risky to build something shared too early. You guess the general shape from two examples, then the third one doesn't fit. So you add more and more parameters and exceptions.
 
 ## Coincidental resemblance
 
-Two pieces that look the same aren't necessarily one decision. The shipping tax rule and the goods tax rule may be the same today, but they change for different reasons. If you merge them, a change to one forces you to add an `if` branch in the shared function. Ask: will these two pieces change together, for the same reason? If the answer isn't clear, leave the duplicate and make a note.
+Two pieces of code can look the same and still not be one decision. Maybe the tax rule for shipping and the tax rule for goods are the same today, but they change for different reasons. If you merge them and one of them changes, you need an `if` branch in the shared function. So ask: will these two always change together, and for the same reason? If you aren't sure, leave the copy and write a note.
 
-Symptoms of an abstraction made too early: a shared function whose parameters keep growing, lots of `if (mode === ...)` inside, and callers having to pass irrelevant values to skip branches they don't use. When you see that, separating them again is often healthier than adding one more parameter.
+How do you see that something was shared too early? The function gets more and more parameters, there's a lot of `if (mode === ...)` inside, and callers have to pass values that they don't need, just to skip a branch. When you see that, it's often better to split it again than to add one more parameter.
 
-One practical note for agent-written code: agents often copy an old chunk and change it slightly, because that is the easiest thing for them. If you see two similar blocks in one diff, ask whether they are really two decisions or one decision that was copied.
+A tip for code from agents: they often copy an old piece and change it a little, because that's the easiest way for them. If you see two similar blocks in one diff, ask whether these are really two decisions, or one decision that was copied.
 
 ## Summary
 
-- Duplication means one decision is spread over several places, so fixes are easy to miss.
-- Extract the part that is the same, and leave the part that differs with the caller.
-- Wait for the third copy before abstracting, so the general shape is visible.
-- A coincidental resemblance is better left separate than merged with many exceptions.
+Duplication means that one decision is in several places, so it's easy to miss one when you fix something. Extract the part that's the same, and leave the part that's different with the caller.
+
+Wait for the third copy before you build something shared, because only then can you see the general shape. If two pieces only look the same by chance, leave them separate. That's better than one function with many exceptions.

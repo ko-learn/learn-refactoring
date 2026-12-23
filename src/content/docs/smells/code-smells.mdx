@@ -5,25 +5,25 @@ sidebar:
   order: 1
 ---
 
-A code smell is a sign in the code that makes you suspect a design problem. A smell isn't necessarily a bug. It is more like the smell of smoke: it might be cooking, or it might be a fire. Learning to recognize them trains your eye to see which parts deserve tidying.
+When you smell smoke at home, you go and look. Maybe someone is cooking, or maybe there's a fire. A code smell works the same way. It's a sign in the code that makes you think of a design problem, but it doesn't have to be a bug. Once you know the common smells, you quickly see which parts need some tidying.
 
 ![Illustration for the chapter Recognizing Code Smells](../../../assets/chapter-art/smells-code-smells.svg)
 
 ## The smells that show up most
 
-A few smells appear in almost every project:
+You'll find these smells in almost every project:
 
 - Long functions: you have to scroll to read them, and they usually do several things at once.
-- Magic numbers: numbers like `86400` or `0.11` with no name, so the meaning is lost.
-- Long parameter lists: callers must memorize the order of five or six arguments.
-- Duplication: the same chunk copied to several places, so one fix has to be repeated.
-- Deeply nested branches: an `if` inside an `if` inside a `for`, until you forget which condition is active.
+- Magic numbers: numbers like `86400` or `0.11` without a name, so nobody knows what they mean.
+- Long parameter lists: whoever calls the function has to remember the order of five or six arguments.
+- Duplication: the same piece of code in several places, so you have to make every fix several times.
+- Deeply nested branches: an `if` inside an `if` inside a `for`, until you forget which condition you're in.
 
-You don't need to memorize that list. The common pattern: you have to hold too much in your head to understand one part.
+You don't have to learn that list by heart. They all have one thing in common: you must keep too much in your head to understand one part.
 
 ## A simple scanner
 
-Smells can be found with automated tools like ESLint, but the idea is easy to imitate. The script below reads a piece of code as text and reports magic numbers and functions with too many parameters.
+Tools like ESLint can find smells for you, and the idea behind them is simple. The script below reads a piece of code as text. It reports magic numbers and functions with too many parameters.
 
 ```js
 const source = [
@@ -60,17 +60,16 @@ line 3: 2500
 price has 6 parameters
 ```
 
-The result points to three places: the 11 percent tax and the 2500 deduction that have no names, and the `price` function that takes six parameters. This scanner is deliberately crude. Real tools read the structure of the code, not lines of text.
+It finds three places. The 11 percent tax and the 2500 that gets taken off have no names, and the `price` function takes six parameters. This scanner is very simple, on purpose. Real tools read the structure of the code, and not just lines of text.
 
 ## A smell isn't an order
 
-Don't tidy every smell you find. Tidy the ones that slow your work right now: code you are changing, or code that often triggers bugs. Ugly code that is never touched and never breaks can be left alone. The best time to tidy is right before adding a feature in that area, because you are reading it carefully anyway.
+You don't have to tidy every smell that you find. Tidy the ones that slow you down right now: code that you're changing, or code that often causes bugs. If ugly code never breaks and nobody ever touches it, leave it alone. The best time to tidy is right before you add a feature there, because you have to read that code carefully anyway.
 
-When working with an agent, you can also ask for a list of smells first, with no changes at all, then pick which ones are worth doing yourself. That keeps the diff small and easy to review.
+When you work with an agent, you can first ask it for a list of smells, without any changes. Then you choose which ones are worth it. That way, the diff stays small and easy to review.
 
 ## Summary
 
-- A smell is a design sign worth suspecting, not proof of a bug.
-- The common ones: long functions, magic numbers, too many parameters, duplication, and deeply nested branches.
-- A scanner helps find smells, but the decision to tidy stays with you.
-- Tidy what slows your work now, and leave ugly code that is never touched.
+A smell is a sign that there may be a design problem. It's no proof of a bug. The common ones are long functions, magic numbers, too many parameters, duplication, and deeply nested branches.
+
+A scanner helps you find them, but you decide what to tidy. Tidy what slows you down now, and leave ugly code alone if nobody touches it.

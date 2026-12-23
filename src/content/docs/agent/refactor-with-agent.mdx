@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Agents are good at mechanical changes across many files, and that is exactly what refactoring needs. But they also tend to tidy more than you asked. A well-written task keeps the agent on its path.
+If you tell painters "make it nice", you may come home to pink walls. Tell them "the kitchen, white, don't touch the doors", and you get what you want. Agents are good at simple changes across many files, and that's just what you need for refactoring. But they also like to tidy more than you asked for. With a well-written task, the agent stays on its path.
 
 ![Illustration for the chapter Handing a Refactor to an AI Agent](../../../assets/chapter-art/agent-refactor-with-agent.svg)
 
 ## Write a narrow task
 
-A vague task like "clean up the payment module" gives the agent freedom to change anything. A good task names one refactoring, where it happens, and its limits.
+With an unclear task like "clean up the payment module", the agent may change anything. A good task names one refactoring, the place where it happens, and what the agent must not do.
 
 ```text title="Example refactoring task"
 Extract the tax calculation from receipt() in src/receipt.js into a function called taxOn().
@@ -24,15 +24,15 @@ Rules:
 - Run npm test and show the result before you finish.
 ```
 
-Those four limits make the result easy to check: one file changed, the tests untouched, and proof from the tests in the report.
+With these four limits, the result is easy to check. One file changed, nobody touched the tests, and the report shows that the tests pass.
 
 ## Lock the behavior first
 
-If there are no tests yet, ask the agent to write characterization tests in a separate task, and review them before the refactoring starts. Tests the agent writes while tidying the same code risk adapting to the new behavior, so they stay green but protect nothing. The order: tests first, review, then refactor.
+If there are no tests yet, ask the agent for characterization tests in a separate task. Review them before the refactoring starts. If the agent writes the tests while it tidies the same code, the tests may just fit the new behavior. Then they're green, but they protect nothing. So the order is: tests first, then your review, then the refactoring.
 
 ## Check the limits through the diff
 
-When the agent is done, don't just trust its report. Look at which files changed and compare them with the limits you set. This script creates a small history and then checks its diff.
+When the agent is done, don't just believe its report. Look at the files that changed and compare them with your limits. This script makes a small history and then checks its diff.
 
 ```bash
 mkdir -p agent && cd agent
@@ -55,19 +55,22 @@ test/receipt.test.js
 1
 ```
 
-The 1 on the last line shows that a test file changed too. That breaks the rule and is worth reverting: a pure refactoring doesn't change tests.
+The 1 in the last line tells you that a test file changed too. That breaks the rule, so you should take it back. A pure refactoring doesn't change tests.
 
 <Aside type="tip" title="If an AI agent does the work">
-Keep this check as a small script in the repository, for example `scripts/check-scope.sh`, and ask the agent to run it before it reports that it is done. A limit you can run is more trustworthy than one that is only written in a prompt.
+Keep this check as a small script in your repository, for example `scripts/check-scope.sh`. Ask the agent to run it before it says that it's done. You can trust a limit that you can run more than one that's only written in a prompt.
 </Aside>
 
 ## One refactoring per task
 
-Avoid tasks like "extract the tax, rename the variables, and delete the dead code". Those three things produce a mixed diff that is hard to review, and if one of them has a problem, you have to revert all of it. One refactoring per task, one commit per task.
+Don't give the agent tasks like "extract the tax, rename the variables, and delete the dead code". You get a mixed diff that's hard to review, and if one of the three has a problem, you have to take all of it back. One refactoring per task, one commit per task.
 
 ## Summary
 
-- Write a narrow task: one refactoring, where it happens, and what must not change.
-- Lock the behavior with tests you have reviewed before the agent starts tidying.
-- Check the changed files with `git diff --name-only`, and revert if a test changed too.
-- One refactoring per task, so the diff is easy to review and easy to undo.
+Write a small and clear task: one refactoring, where it happens, and what must not change. Before the agent starts, lock in the behavior with tests that you've reviewed.
+
+Check the changed files with `git diff --name-only`, and take it back if a test changed too. Do one refactoring per task, so the diff is easy to review and easy to undo.
+
+---
+
+**Reviewer's Note:** `git diff --name-only` only shows files that git already knows and that you haven't staged yet. If the agent adds a new file, or already ran `git add` or `git commit`, you don't see it there. Use `git status --short` to see new files too, or compare with the starting point, for example `git diff --name-only main`. And if the check script is in the same repository, make sure that the agent didn't change the script itself.

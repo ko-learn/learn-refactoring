@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Refactoring is changing how code is arranged so it is easier to read and change, without changing what the code does for users. If the result changes, it isn't refactoring, it is a feature change or a new bug.
+When you tidy a kitchen, the food tastes the same afterwards. You just find the salt faster. Refactoring is like that. You change how the code is arranged, so it's easier to read and change, but it still does the same thing for your users. If the result is different, it isn't refactoring. It's a feature change or a new bug.
 
 ![Illustration for the chapter What Is Refactoring](../../../assets/chapter-art/getting-started-what-is-refactoring.svg)
 
 ## Two hats
 
-While working, you wear one of two hats. With the feature hat, you add new behavior and new tests. With the refactoring hat, you add no behavior at all, and every existing test must keep passing without being changed. Trouble starts when both hats are worn at once: you tidy while adding a feature, then one test fails and it isn't clear why. Keep the two in separate commits.
+While you work, you wear one of two hats. With the feature hat on, you add new behavior and new tests. With the refactoring hat on, you add no behavior at all, and every test that you have must still pass without a change. You get into trouble when you wear both hats at once. You tidy up while you add a feature, then one test fails, and you can't tell why. So keep the two in separate commits.
 
 ## Example: from messy to tidy
 
-This function computes a shopping total. It is correct, but its insides are a mix: a manual loop, loose comparisons, and an `else` branch that does nothing.
+This function works out the total of a shopping cart. It's correct, but inside, it's a mix: a loop by hand, loose comparisons, and an `else` branch that does nothing.
 
 ```js
 function totalOld(items, vip) {
@@ -43,7 +43,7 @@ console.log(totalOld([{ price: 60, qty: 2 }], true));
 103
 ```
 
-The tidy version names every rule and splits the work into small functions. The business rules are exactly the same.
+The tidy version gives every rule a name and splits the work into small functions. The business rules are exactly the same.
 
 ```js
 const VIP_DISCOUNT = 0.1;
@@ -70,7 +70,7 @@ console.log(totalNew([{ price: 60, qty: 2 }], true));
 
 ## Proving the behavior is the same
 
-The same output for one input isn't enough. Compare the old and new versions on many inputs at once, including the edges: an empty cart, exactly 100, and a VIP customer.
+The same output for one input isn't enough. Compare the old and the new version on many inputs at once, and don't forget the edges: an empty cart, exactly 100, and a VIP customer.
 
 ```js
 function totalOld(items, vip) {
@@ -103,16 +103,19 @@ same on 8 of 8 cases
 ```
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent says "it's tidied up", ask it to run the existing tests and report the result. Then check the diff: if a test file changed too, treat it as not a pure refactoring until proven otherwise.
+When an agent says "it's tidied up", ask it to run the tests that you already have and to show the result. Then look at the diff. If a test file changed too, don't call it a pure refactoring until someone proves it.
 </Aside>
 
 ## When not to tidy
 
-Refactoring needs a safety net. If there are no tests and no other way to check behavior, write tests first. If the code will be thrown away next month, tidying it wastes time. And when a deadline is pressing, tidy just enough in the area you are changing. A practical rule: leave the place you touch a little cleaner than you found it.
+For refactoring, you need a safety net. If there are no tests and no other way to check the behavior, write tests first. If the code will be thrown away next month, don't waste your time on it. And when the deadline is close, only tidy what you need in the place that you're changing. Here's a rule that works well: leave the place that you touch a little cleaner than you found it.
 
 ## Summary
 
-- Refactoring changes the structure of code without changing behavior visible from outside.
-- Wear one hat at a time: feature or refactoring, and keep them in separate commits.
-- Give magic numbers names and split long functions into small ones that each have one job.
-- Prove the behavior is the same by comparing old and new versions on many inputs, including edge cases.
+Refactoring changes the structure of the code, but not the behavior that people see from outside. Wear one hat at a time, feature or refactoring, and keep them in separate commits. Give magic numbers a name, and split long functions into small ones with one job each.
+
+To prove that nothing changed, compare the old and the new version on many inputs, also the edge cases.
+
+---
+
+**Reviewer's Note:** The two versions here aren't exactly the same for every input. The old one checks `vip == true`, and the new one checks `if (vip)`. With real booleans, both do the same. But with a text like `'yes'`, the old code gives no discount, and the new one does. If your data can have such values, add them to the comparison, or you change the behavior without noticing.

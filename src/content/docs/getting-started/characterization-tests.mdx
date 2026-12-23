@@ -5,15 +5,15 @@ sidebar:
   order: 2
 ---
 
-Safe refactoring needs a way to know that behavior didn't change. If the old code has no tests yet, you don't need to guess its specification. Just record what it does right now.
+Before you move furniture in a rented flat, you take photos. Later, you can put everything back exactly as it was. To refactor safely, you need something like that too: a way to know that the behavior didn't change. If the old code has no tests, you don't have to guess what it should do. Just write down what it does right now.
 
 ![Illustration for the chapter Characterization Tests as a Safety Net](../../../assets/chapter-art/getting-started-characterization-tests.svg)
 
 ## Recording what is there
 
-A characterization test doesn't answer "what should happen", but "what happens now". You run the code with a few inputs, look at the output, then write that output down as test assertions. If a result looks odd, record it too, because users may already depend on it.
+A characterization test doesn't answer "what should happen", but "what happens now". You run the code with a few inputs, look at the output, and write that output into your tests as assertions. If a result looks strange, write it down too. Maybe some users already depend on it.
 
-The shipping cost function below has rules that nobody documented.
+The function below works out the shipping cost, and nobody ever wrote down its rules.
 
 ```js
 function shipping(weight, zone) {
@@ -47,11 +47,11 @@ B 5 27
 B 8 36
 ```
 
-Notice one oddity: zone B with weight 0 is charged 10, but weight 1 is charged 15, not a smooth value. There may be a business rule behind it, or it may be an old bug. For refactoring, you just lock it in as it is.
+One thing is strange. In zone B, weight 0 costs 10, but weight 1 costs 15, so there's a jump. Maybe there's a business rule behind it, or maybe it's an old bug. For the refactoring, it doesn't matter. You just lock it in as it is.
 
 ## Locking in through snapshots
 
-Writing dozens of assertions one by one is tiring. A faster way: generate the output for a set of inputs, turn it into one piece of text, and save it as the comparison. After the refactor, generate it again and compare. This technique is called a snapshot, or golden master.
+Nobody wants to write dozens of assertions by hand. There's a faster way. Run the code with a set of inputs, turn all the output into one piece of text, and save that. After the refactoring, do it again and compare. This is called a snapshot, or a golden master.
 
 ```js
 import assert from 'node:assert/strict';
@@ -90,19 +90,18 @@ console.log('snapshot matches for 63 combinations');
 snapshot matches for 63 combinations
 ```
 
-`assert.equal` will throw an error and stop the program if even one combination differs. This snapshot is only as good as the inputs you choose, so include zero, the boundaries between branches, and large numbers.
+If just one combination is different, `assert.equal` throws an error and the program stops. But a snapshot is only as good as the inputs that you choose. So use zero, the values where one branch ends and the next begins, and large numbers.
 
 ## When to throw these tests away
 
-A characterization test is scaffolding. Once you understand the real rules, replace it with tests that explain intent, like "a parcel up to 1 kg in zone A costs 5". Don't leave a giant snapshot as the only test forever, because when it fails, it doesn't tell you which rule broke.
+A characterization test is like the scaffolding on a building: you take it down when the work is done. As soon as you understand the real rules, replace it with tests that explain what you want, like "a parcel up to 1 kg in zone A costs 5". Don't keep a giant snapshot as your only test forever. When it fails, it doesn't tell you which rule is broken.
 
 ## Beware of random results
 
-A snapshot is only useful if the code is deterministic. If a function uses the current time, random numbers, or an order of results that isn't guaranteed, two runs give different results and the snapshot always fails. Inject those values as parameters during tests, for example a clock you can set, so the output stays fixed.
+A snapshot only works if the code gives the same result every time. If a function uses the current time, random numbers, or results in no fixed order, two runs are different, and the snapshot always fails. In your tests, pass such values in as parameters, for example a clock that you can set. Then the output stays the same.
 
 ## Summary
 
-- A characterization test records what the code does today, not what it should do.
-- Record oddities as they are. Fixing them is a separate job after the refactor.
-- A snapshot compares old and new output on many inputs at once.
-- Choose inputs that touch every branch, and replace the snapshot with tests that explain intent once the rules are clear.
+A characterization test writes down what the code does today, and not what it should do. Write down strange results as they are. If you want to fix them, that's a separate job after the refactoring.
+
+A snapshot compares the old and the new output on many inputs at once. Choose inputs that go through every branch. When you know the rules, replace the snapshot with tests that explain them.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A `for` loop that filters, transforms, and sums all at once is often hard to read, because you have to simulate every step in your head. Breaking it into a pipeline gives each step one name and one job.
+In a car wash, the car goes through one station after another: water, soap, dry. Each station does one thing. A `for` loop that filters, changes, and adds up all at once is more like one worker who does everything at the same time. It's hard to follow, because you have to play every step in your head. If you turn it into a pipeline, each step has one name and one job.
 
 ![Illustration for the chapter From Long Loops to Pipelines](../../../assets/chapter-art/functions-loops-to-pipelines.svg)
 
 ## Before: everything in one loop
 
-The function below computes total revenue from orders that have been paid, after subtracting the discount, and only for a certain customer.
+The function below adds up the money from orders. It only counts paid orders of one customer, and it takes off the discount first.
 
 ```js
 function revenueFor(orders, customer) {
@@ -43,11 +43,11 @@ console.log(revenueFor(orders, 'Sari'));
 130
 ```
 
-The result is 130. The function is correct, but three things are mixed inside one block: choosing the customer, choosing the status, and the net calculation. If a rule changes, you have to dissect the whole loop.
+The result is 130. The function is correct, but three things are mixed in one block: which customer, which status, and the net amount. If one rule changes, you have to take the whole loop apart.
 
 ## After: one step, one job
 
-Split it into `filter` to select, `map` to transform, and `reduce` to sum. Same result, but every line states its purpose.
+Split it: `filter` chooses, `map` changes, and `reduce` adds up. The result is the same, but now every line says what it's for.
 
 ```js
 const isPaid = (o) => o.status === 'paid';
@@ -75,23 +75,22 @@ console.log(revenueFor(orders, 'Sari'));
 130
 ```
 
-The result is still 130. Read it from the top: that customer's orders, the paid ones, their net amount, summed. The names `isPaid` and `netAmount` can also be reused and tested on their own.
+The result is still 130. Read it from the top: the orders of that customer, the paid ones, their net amount, added up. You can also use the names `isPaid` and `netAmount` in other places and test them alone.
 
 ## Guard it with tests first
 
-As with any refactoring, don't change anything before a test locks in the old behavior. One test with the data above is enough to confirm the result is the same before and after. Add the empty list and a customer with no orders too, because pipelines and loops can differ at the edges.
+As with any refactoring, don't change anything before a test locks in the old behavior. One test with the data above is enough to see that the result is the same. Also add an empty list and a customer without orders, because a pipeline and a loop can be different at the edges.
 
 ## When a pipeline isn't the best choice
 
-A pipeline creates an intermediate array at every step. For very large data or very hot code, a single loop can be cheaper. Measure before assuming it is a problem. A loop is also still clearer when there is an early `break` or logic that depends on element order. The goal is readability, not style.
+A pipeline makes a new array at every step. If you have a lot of data, or code that runs very often, one loop can be cheaper. But measure before you decide that it's a problem. A loop is also clearer when you need to `break` early, or when the order of the items matters. You want code that's easy to read, and not a certain style.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent turns a loop into a pipeline, run the tests before and after, and check the empty case. Watch for a `reduce` without an initial value, which throws on an empty array.
+When an agent turns a loop into a pipeline, run the tests before and after, and check the empty case. Watch out for a `reduce` without a start value, because it throws an error on an empty array.
 </Aside>
 
 ## Summary
 
-- A loop that filters, transforms, and sums at once can be split into named steps.
-- `filter`, `map`, and `reduce` each hold one job that is easy to read and test.
-- Lock the old behavior with tests before changing anything, including the empty case.
-- A pipeline isn't always better, so measure first for hot code.
+If a loop filters, changes, and adds up all at once, you can split it into steps with names. `filter`, `map`, and `reduce` each do one job that's easy to read and test.
+
+Lock in the old behavior with tests before you change anything, also for the empty case. A pipeline isn't always better, so measure first if the code runs very often.

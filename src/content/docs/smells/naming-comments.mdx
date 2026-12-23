@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-The cheapest and most effective refactoring is renaming. Good names make most comments unnecessary, and the comments that remain can focus on what code can't say.
+A box in the cellar with the label "stuff 2" helps nobody. "Winter clothes, kids" does. To rename something is the cheapest refactoring, and also the one that helps most. With good names, you don't need most of your comments. The ones that are left can explain what the code can't say.
 
 ![Illustration for the chapter Clear Names and Useful Comments](../../../assets/chapter-art/smells-naming-comments.svg)
 
 ## Names that explain themselves
 
-Look at this function full of comments. The comments fill a gap that names should have filled.
+Look at this function, it's full of comments. They do the job that the names should do.
 
 ```js
 // compute d from p and r
@@ -33,7 +33,7 @@ console.log(calc(1000, 0.01, 35));
 1050
 ```
 
-After the names are fixed, the comments disappear because the code tells the story. The behavior is exactly the same.
+With better names, you don't need the comments anymore, because the code tells you what it does. The behavior is exactly the same.
 
 ```js
 const GRACE_DAYS = 30;
@@ -51,17 +51,17 @@ console.log(totalWithLateFee(1000, 0.01, 35));
 1050
 ```
 
-There are three changes: the function name states the result, the parameter names state their meaning, and the number 30 gets a name. The `lateDays` variable also removes the `d - 30` formula that had to be re-read each time.
+Three things changed. The name of the function says what you get. The names of the parameters say what they mean. And the number 30 has a name now. The variable `lateDays` also replaces the formula `d - 30`, which you had to work out again every time you read it.
 
 ## Comments worth writing
 
-A good comment explains the reason, not the content. The code already shows what happens, but it can't show why a decision was made. A worthwhile example: "The supplier sends dates in Jakarta time even though the documentation says UTC". A comment like that saves the next person from a fix that looks right but is wrong.
+A good comment tells you why, and not what. You can see in the code what happens, but not why someone decided to do it like that. For example: "The supplier sends dates in Jakarta time even though the documentation says UTC". A comment like that stops the next person from making a "fix" that looks right but is wrong.
 
-Be suspicious of comments that repeat the code (`// add one` above `count++`), and of comments that have gone stale. An old comment that lies is more dangerous than no comment at all, because readers trust it.
+Be careful with comments that only repeat the code (`// add one` above `count++`), and with comments that are out of date. An old comment that isn't true anymore is worse than no comment, because people believe it.
 
 ## Renaming safely
 
-Renaming looks trivial, but it can break things if the name is used in many places or through strings, like file names, JSON keys, or database column names. Use your editor's rename feature, not find and replace on text. Afterward, search for the old name as text to make sure nothing was left behind.
+To rename something looks easy, but it can break things. Maybe the name is used in many places, or as text, like in file names, JSON keys, or the names of database columns. Use the rename feature of your editor, and not a simple find and replace. After that, search for the old name as text, to make sure that you didn't miss one.
 
 ```bash
 mkdir -p proj && cd proj
@@ -77,15 +77,18 @@ cat main.js
 import { totalWithLateFee } from './price.js'; console.log(totalWithLateFee(5));
 ```
 
-A count of zero means the old name is gone from every file.
+A count of zero means that the old name isn't in any file anymore.
 
 <Aside type="tip" title="If an AI agent does the work">
-Agents like to add comments that explain the code, and often rename too much at once across many files. Ask it to rename only, without touching logic, then check the diff: only names may change, not operators or numbers.
+Agents like to add comments that explain the code, and they often rename too much at once in many files. Ask the agent to only rename and not touch the logic. Then check the diff: only names may change, and no operators or numbers.
 </Aside>
 
 ## Summary
 
-- Replace comments that explain what the code does with clear names for functions, parameters, and constants.
-- Save comments for the reasons behind decisions, which can't be read from the code.
-- A stale comment is more dangerous than no comment at all.
-- Renaming needs a rename tool that understands structure, then a search for the old name to make sure none is left.
+Don't write comments that explain what the code does. Give your functions, parameters, and constants clear names instead. Keep comments for the reasons, because nobody can read those from the code. And an old comment that isn't true anymore is worse than none.
+
+For a rename, use a tool that understands the structure of the code. Then search for the old name, to make sure that none is left.
+
+---
+
+**Reviewer's Note:** The text tells you not to use a simple find and replace, but the example uses `sed`, which is exactly that. It's fine for a demo with two small files. In a real project, `s/calc/.../` would also change `calculate` or `recalc`. If you must use `sed`, at least match whole words with `\bcalc\b`, and read the diff before you commit.

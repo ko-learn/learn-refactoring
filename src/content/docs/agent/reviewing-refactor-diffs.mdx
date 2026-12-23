@@ -5,25 +5,25 @@ sidebar:
   order: 2
 ---
 
-A good refactor diff feels boring: lots of lines move, names change, but the logic is the same. If some part catches your eye, that is where behavior may have changed. The reviewer's job is to find the parts that catch the eye.
+There's a game where you look at two pictures and find the five differences. When you review a refactoring, you play that game. A good refactor diff is boring: many lines move and names change, but the logic is the same. If something catches your eye, maybe the behavior changed right there. As a reviewer, you look for those places.
 
 ![Illustration for the chapter Reviewing Refactor Diffs from an Agent](../../../assets/chapter-art/agent-reviewing-refactor-diffs.svg)
 
 ## Signs to be suspicious of
 
-A few changes almost always mean behavior shifted, not just tidying:
+With a few kinds of changes, the behavior is almost always different:
 
-- A comparison operator that changed, for example from greater than to greater than or equal.
-- A number or string literal whose value changed.
-- A `try/catch` block or an `if (!x) throw` check that disappeared.
-- A test file that was changed too.
-- An order of operations that moved, especially around side effects like writing to a database.
+- A comparison operator changed, for example from greater than to greater than or equal.
+- A number or a string has a new value.
+- A `try/catch` block or a check like `if (!x) throw` is gone.
+- A test file changed too.
+- The order of the steps is different, above all around side effects like writing to a database.
 
-Agents sometimes do this with good intentions, for example by deciding that error handling is "excessive" or by simplifying a condition that looks redundant. The result is still a bug.
+Sometimes agents mean well when they do this. They think that some error handling is "excessive", or they make a condition simpler because it looks as if it isn't needed. It's still a bug.
 
 ## A simple diff scanner
 
-The script below reads a diff and reports those signs. The diff is written directly as text so the example can run anywhere.
+The script below reads a diff and reports these signs. The diff is just text in the script, so you can run the example anywhere.
 
 ```js
 const diff = [
@@ -66,17 +66,20 @@ error handling removed: if (!user) throw new Error("user required");
 test file changed too
 ```
 
-This scanner is crude. It catches four signs in a ten-line diff, but it will miss changes of a different shape, such as a flipped condition or a call order that moved. A simple tool can tell you where to look. The final decision is still yours, and you need to read the lines yourself.
+This scanner is very simple. It finds four signs in a diff of ten lines, but it misses other kinds of changes, such as a condition that was turned around, or calls in a new order. A small tool can show you where to look. But the decision is still yours, and you have to read the lines yourself.
 
 ## Checking through behavior
 
-Besides reading the diff, run something that compares old and new behavior. The snapshot from the characterization tests chapter fits here. Capture the output of the old version before changing anything, run the agent's result on the same input, and see whether there is any difference. A single difference is enough to reject the diff.
+Don't just read the diff. Also run something that compares the old and the new behavior. The snapshot from the chapter about characterization tests is perfect for that. Save the output of the old version before anything changes, run the agent's version with the same input, and look for differences. One difference is enough to say no to the diff.
 
-Look at how big the diff is, too. A pure refactoring usually adds and removes about the same number of lines. A diff that suddenly adds more than it removes means new logic is sneaking in.
+Also look at the size of the diff. A pure refactoring usually adds and removes about the same number of lines. If a diff suddenly adds much more than it removes, some new logic probably came in too.
 
 ## Summary
 
-- A healthy refactor diff feels boring. Parts that catch your eye deserve a check.
-- Be suspicious of changed operators, changed numbers, lost error handling, and tests that changed too.
-- A simple scanner helps show where to look, but it doesn't replace reading the lines yourself.
-- Compare old and new behavior with a snapshot, and reject the diff if there is even one difference.
+A healthy refactor diff is boring. If something catches your eye, check it. Look out for changed operators, changed numbers, error handling that's gone, and tests that changed too.
+
+A simple scanner shows you where to look, but you still have to read the lines yourself. Compare the old and the new behavior with a snapshot, and don't accept the diff if there's even one difference.
+
+---
+
+**Reviewer's Note:** Don't take the number of lines too seriously. When you extract functions or give names to constants, the code often gets longer, and that's fine. When you remove duplication, it gets a lot shorter. So a big difference is a reason to look closer, and no proof that something is wrong.

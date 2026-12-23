@@ -5,13 +5,13 @@ sidebar:
   order: 2
 ---
 
-Dead code is code that never runs. It makes readers wonder, slows down tests, and misleads searches. Deleting it is a refactoring with a big benefit and a small cost, as long as you are sure it is really dead.
+Everyone has a drawer full of keys that open nothing. You don't throw them away, because maybe one still opens something. Dead code is code that never runs. People wonder what it's for, it makes tests slower, and it shows up in your searches. If you delete it, you win a lot and pay little, but only if you're sure that it's really dead.
 
 ![Illustration for the chapter Deleting Dead Code Safely](../../../assets/chapter-art/legacy-safe-deletion.svg)
 
 ## Searching for references
 
-The first step: count how many times the function name appears. If it appears only where it is defined, it is a strong candidate for deletion. This example builds a small project and checks two functions.
+First, count how often the name of the function appears. If you only find the place where it's defined, you can probably delete it. This example builds a small project and checks two functions.
 
 ```bash
 mkdir -p dead && cd dead
@@ -33,22 +33,22 @@ usedHelper: 3
 oldHelper: 1
 ```
 
-`usedHelper` appears three times (the definition, an import, and a usage), but `oldHelper` appears only once, in its own definition. The `-w` option searches for whole words so `oldHelperV2` isn't counted.
+You find `usedHelper` three times (the definition, an import, and a call), but `oldHelper` only once, where it's defined. The option `-w` searches for whole words, so `oldHelperV2` doesn't count.
 
 ## Usage you can't see
 
-A text search can be fooled. Before deleting, check four possibilities:
+A text search can miss things. Before you delete, check these four cases:
 
 - Dynamic calls, such as `handlers[name]()` or `obj['oldHelper']`.
-- Names exported to another package or used by scripts outside the repository.
-- Usage through configuration, like a function name in a YAML or JSON file.
-- Usage in tests, because a test that runs dead code makes it look alive.
+- Names that are exported to another package, or that scripts outside the repository use.
+- Names in configuration, like the name of a function in a YAML or JSON file.
+- Tests. If a test runs dead code, the code looks alive.
 
-A search across the whole repository, including non-JavaScript files, catches most of those cases. If you're unsure, first change the function so it logs when called, release, and wait a while. If the log stays quiet, delete it.
+If you search the whole repository, and not only the JavaScript files, you'll find most of these. If you still aren't sure, first change the function so that it writes a log line when someone calls it. Release that and wait a while. If the log stays empty, delete the function.
 
 ## Delete in a separate commit
 
-Delete dead code in a commit of its own, not together with other changes. If it turns out something still needs it, you can revert that one commit without touching anything else. Git history keeps everything, so don't leave code commented out "just in case". Commented-out code isn't tested, goes stale fast, and clutters the file.
+Delete dead code in its own commit, and not together with other changes. If something still needs it, you can revert that one commit and nothing else. Git keeps the whole history, so don't leave code in comments "just in case". Nobody tests that code, it's soon out of date, and it only fills up the file.
 
 ```bash
 git init -q -b main
@@ -66,11 +66,14 @@ git log -S"oldHelper" --oneline | wc -l
 2
 ```
 
-The `-S` option looks for commits that added or removed that text. Two commits show up: the one that added it and the one that removed it. That is how you find code that was thrown away, if you ever need it.
+The option `-S` looks for commits that added or removed that text. You get two: the one that added it and the one that removed it. So if you ever need the deleted code again, this is how you find it.
 
 ## Summary
 
-- Count references to a function name with a whole-word search. One match means only its definition.
-- Watch for dynamic calls, exports outside the repository, configuration, and tests that use dead code.
-- Delete in a separate commit so it is easy to revert.
-- Don't keep commented-out code. Git history already keeps it, and `git log -S` finds it again.
+Search for the name of a function as a whole word and count the hits. If there's only one, it's just the definition. But watch out for dynamic calls, exports to other repositories, configuration, and tests that use dead code.
+
+Delete it in its own commit, so you can easily revert it. Don't keep old code in comments. Git already has it, and `git log -S` finds it again.
+
+---
+
+**Reviewer's Note:** A silent log is a good sign, but choose the waiting time with care. Some code only runs once a month or once a year, such as a yearly report, or only when something goes wrong. Wait at least one full cycle, or ask the people who know the business.

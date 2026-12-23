@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Primitive obsession is the habit of using raw strings, numbers, and booleans for concepts that actually have rules: an email, money, a customer id, a percentage. It all looks simple until a wrong value slips through without anyone noticing.
+Money, a phone number, and a shoe size are all numbers, but you'd never add them up. Your code doesn't know that. Primitive obsession is the habit of using plain strings, numbers, and booleans for things that really have rules: an email, money, a customer id, a percentage. It all looks simple, until a wrong value gets through and nobody notices.
 
 ![Illustration for the chapter Primitive Obsession](../../../assets/chapter-art/smells-primitive-obsession.svg)
 
 ## The symptoms
 
-A few signs are easy to recognize. A function takes many parameters of the same type in a row, like `(string, string, number, number)`. The same format validation is rewritten in many places. A variable called `amount` that is sometimes dollars and sometimes cents. A comment that explains what a string means, like "format YYYY-MM-DD".
+It's easy to see the signs. A function takes many parameters of the same type in a row, like `(string, string, number, number)`. The same check for a format is written again in many places. A variable called `amount` is sometimes in dollars and sometimes in cents. Or a comment has to explain what a string means, like "format YYYY-MM-DD".
 
 ## Example: money as a number
 
-Storing money as a decimal number invites rounding errors and mixed-up units.
+If you store money as a decimal number, you get rounding errors, and people mix up the units.
 
 ```js
 const price = 0.1;
@@ -31,11 +31,11 @@ console.log(price * quantity === 0.3);
 false
 ```
 
-The result is 0.30000000000000004, and the comparison with 0.3 fails. That is how binary decimals behave, not a bug, but it makes money as a raw number dangerous.
+The result is 0.30000000000000004, and the comparison with 0.3 fails. This isn't a bug, it's just how decimal numbers work in binary. But it's the reason why a plain number is dangerous for money.
 
 ## After: a small, clear type
 
-Wrap the concept of money in a class that stores the smallest unit as an integer and rejects invalid values. All the rules live in one place.
+So put money into a class of its own. It stores the smallest unit as a whole number and refuses wrong values. All the rules are in one place.
 
 ```js
 class Money {
@@ -77,23 +77,26 @@ true
 Money must be a whole number of cents
 ```
 
-The arithmetic is exact, and fractional values are rejected at creation. Other functions now accept `Money`, not a number, so it is impossible to pass a quantity where a price belongs.
+Now the math is exact, and you can't even create an amount with a fraction of a cent. Other functions take a `Money` and not a number, so nobody can pass a quantity where a price should be.
 
 ## Changing gradually
 
-Don't rewrite everything. Start with the one concept that goes wrong most often, create its type, then replace usages one by one while keeping the tests green. The new type shows honestly where raw values are still being used.
+Don't rewrite everything. Start with the one thing that goes wrong most often. Make a type for it, then replace the old values one by one, and keep the tests green. The new type also shows you clearly where you still use plain values.
 
 ## Don't overdo it
 
-Not every string needs a class. Use a wrapper for concepts that have rules or that often get mixed up. A plain name like `label` doesn't need one. The yardstick: if there is validation or an operation that repeats for that value, a small type saves code and bugs.
+Not every string needs a class. Make a type for things that have rules, or that people often mix up. A simple name like `label` doesn't need one. A good test is this: if you repeat a check or a calculation for that value, a small type saves you code and bugs.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for consecutive parameters of the same type in the agent's code, and for numbers used as money. Ask it to introduce a small type for one concept, with tests for invalid values.
+In the agent's code, look for parameters of the same type in a row, and for plain numbers that are used as money. Ask it to make a small type for one of them, with tests for wrong values.
 </Aside>
 
 ## Summary
 
-- Primitive obsession uses raw types for concepts that have rules.
-- The symptoms: consecutive parameters of the same kind, repeated validation, and mixed-up units.
-- A small type keeps the rules in one place and rejects invalid values at creation.
-- Change gradually, and use it only for concepts that really have rules.
+Primitive obsession means plain types for things that have rules. The signs are parameters of the same kind in a row, the same check again and again, and mixed-up units.
+
+A small type keeps the rules in one place, and you can't create a wrong value anymore. Change your code step by step, and only do it for things that really have rules.
+
+---
+
+**Reviewer's Note:** In plain JavaScript, nothing stops you from calling a function with a number instead of a `Money`. You only get an error when the code uses it, or a wrong result. To catch this earlier, use TypeScript or check with `instanceof`. The class in the example also accepts negative amounts and doesn't know the currency, so add those rules if your app needs them.

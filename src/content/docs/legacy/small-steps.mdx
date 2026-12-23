@@ -5,15 +5,15 @@ sidebar:
   order: 1
 ---
 
-Old code is usually used in many places, and you don't know all of them. Replacing a function everywhere at once is risky, and if it fails, it is hard to back out. Parallel change breaks the change into steps that are each safe and can be shipped on their own.
+When a city replaces an old bridge, it builds the new one next to it, moves the traffic over, and only then takes the old one down. Old code needs the same care. It's usually used in many places, and you don't know all of them. If you replace a function everywhere at once, it's risky, and it's hard to go back. A parallel change splits this into steps that are all safe, and you can ship each one alone.
 
 ![Illustration for the chapter Changing Old Code in Small Steps](../../../assets/chapter-art/legacy-small-steps.svg)
 
 ## Three phases: add, move, remove
 
-This technique is also called expand and contract. The first phase expands: you add the new version alongside the old one. The second phase moves callers to the new version, one by one. The third phase contracts: once there are no more callers, the old version is deleted. Throughout the process, the system is always running.
+This is also called expand and contract. In the first phase, you add the new version next to the old one. In the second, you move the callers to the new version, one by one. In the third, when nobody calls the old version anymore, you delete it. The system runs the whole time.
 
-Say the function `calc(price, qty)` should become `lineTotal({ price, qty })`. The first step adds the new version and makes the old one call it, so the logic lives in only one place.
+Say you want to turn the function `calc(price, qty)` into `lineTotal({ price, qty })`. In the first step, you add the new version and let the old one call it. So the logic is in only one place.
 
 ```js
 function lineTotal({ price, qty }) {
@@ -37,11 +37,11 @@ console.log('old calls:', deprecatedCalls);
 old calls: 1
 ```
 
-The `deprecatedCalls` counter is a simple measuring tool. In a real system, you could log every call to the old version along with its location, so you can see who hasn't moved yet.
+The `deprecatedCalls` counter is a simple way to measure. In a real system, you could log every call to the old version and where it came from. Then you see who still has to move.
 
 ## Moving the callers
 
-Now move the callers one at a time, and run the tests after each move. Every small move can be its own commit, so if something breaks, the cause is easy to find and revert without touching the rest.
+Now move the callers, one at a time, and run the tests after each one. You can make a commit for every small move. If something breaks, you find the reason easily, and you can take it back without touching the rest.
 
 ```bash
 mkdir -p legacy && cd legacy
@@ -63,17 +63,16 @@ grep -ln "calc" *.js | wc -l
 1
 ```
 
-At the start, two files use `calc`. After `a.js` is moved, only one remains. A `grep` like this becomes the work list: repeat until the result is zero.
+At the start, two files use `calc`. After you move `a.js`, only one is left. A `grep` like this is your to-do list: repeat it until you get zero.
 
 ## Removing the old one
 
-Remove the old version only after the search shows zero callers, and after one release cycle has passed if there are users outside the repository. A text search can miss dynamic usage like `obj['calc']` or a name built from strings, so care is still needed. If the function is part of a public package, mark it deprecated for a few versions before deleting it.
+Only delete the old version when the search finds no more callers. If people outside your repository use it, also wait for one release. And be careful: a text search can miss calls like `obj['calc']`, or a name that's put together from strings. If the function is part of a public package, mark it as deprecated for a few versions before you delete it.
 
-Why this technique helps: every step can be released, and if one fails, you go back one step, not the whole change.
+Why does this help? You can release every step, and if one fails, you only go back one step and not the whole change.
 
 ## Summary
 
-- A parallel change has three phases: add the new version, move the callers, then remove the old version.
-- Make the old version call the new one so the logic lives in only one place.
-- Move callers one at a time, and use a text search as the work list until the result is zero.
-- Remove the old version after zero callers and, for a public package, after the deprecation period.
+A parallel change has three phases: add the new version, move the callers, then delete the old version. Let the old version call the new one, so the logic is in only one place.
+
+Move the callers one at a time, and use a text search as your to-do list until it finds nothing. Delete the old version when nobody calls it anymore. For a public package, also wait until the deprecation time is over.
